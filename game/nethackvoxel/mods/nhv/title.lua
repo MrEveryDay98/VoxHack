@@ -206,7 +206,7 @@ end
 -- (it holds you there - the opening takes you round its forest), the
 -- screen and the music going, then back to the title
 function title.prologue(player)
-	title.open, title.fade_t0 = false, nil
+	title.open, title.fade_t0, title.on_screen = false, nil, false
 	core.close_formspec(player:get_player_name(), FORM)
 	nhv.showroom.hide(player)
 	player:hud_set_flags({wielditem = false, crosshair = false, nhv_camera_lock = true})
@@ -235,6 +235,7 @@ local FADE_S, FADE_STEPS = 1.2, 12
 
 function title.show(player, fade)
 	title.open, title.from_title = true, false
+	title.on_screen = true -- (the title menu itself, not a screen opened from it)
 	if fade then
 		nhv.hud.fade(1, 0)
 		nhv.hud.fade(0, FADE_S)
@@ -425,6 +426,7 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 		-- (left before it had faded in: no more of it shown over what's next)
 		if not fields.quit then
 			title.fade_t0 = nil
+			title.on_screen = false -- (a button: on to another screen)
 		end
 		if fields.continue then
 			start(player, title.saved_character(player))

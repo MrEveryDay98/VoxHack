@@ -63,9 +63,10 @@ function update.check()
 		if best and newer(best, mine) then
 			update.available = {tag = best_tag, url = best_url or update.PAGE}
 			core.log("action", "[nhv] update check: " .. best_tag .. " is available")
-			-- (the title screen up: shown again, with the news)
+			-- (the title menu itself up - not New character, Demos or another
+			-- screen opened from it: shown again, with the news)
 			local player = nhv.player.get()
-			if player and nhv.title.open and not nhv.title.from_title then
+			if player and nhv.title.open and nhv.title.on_screen then
 				nhv.title.show(player)
 			end
 		end

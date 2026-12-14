@@ -21,7 +21,7 @@ local function head(w, h)
 end
 
 local CHOICE_LABELS = {
-	y = "Yes", n = "No", q = "Cancel", a = "All", ["#"] = "Count",
+	y = "Yes", n = "No", q = "Cancel", a = "All", ["#"] = "Count...",
 }
 
 local function show(name, fs)
@@ -29,6 +29,11 @@ local function show(name, fs)
 	if player then
 		if core.settings:get_bool("nhv_debug") then
 			core.log("action", "[nhv] formspec " .. name .. ": " .. fs)
+		end
+		if name == "nhv:req" then
+			-- (a stray click beside NetHack's question mustn't answer it: Esc
+			-- or Cancel only - the engine's nhv_click_outside)
+			fs = fs .. "nhv_click_outside[false]"
 		end
 		core.show_formspec(player:get_player_name(), name, fs)
 	end
@@ -123,7 +128,7 @@ function ui.yn_fading(req, a)
 	local op = math.floor(255 * a + 0.5)
 	local n = #req.choices
 	local w = math.max(8, n * 2.2 + 1)
-	local fs = {("formspec_version[6]size[%s,4]no_prepend[]"):format(w),
+	local fs = {("formspec_version[6]size[%s,4]no_prepend[]nhv_click_outside[false]"):format(w),
 		("bgcolor[#000000%s;true]"):format(hex(0xA0)), nhv.theme.CLICK}
 	if nhv.theme.retro() then
 		fs[#fs + 1] = ("background9[0,0;0,0;nhv_ui_panel.png^[opacity:%d;true;4]"):format(op)
@@ -497,6 +502,15 @@ nh.on_request(function(req)
 	return true
 end)
 
+-- "How many?" for a question's Count choice ("Pick up some of it? [ynaq#]"):
+-- the number goes back as "#<n>" (nhv_win.c's yn_function: yn_number)
+local function count_dialog(req)
+	return head(10, 3.5)
+		.. ("label[0.5,0.6;%s]"):format(E(wrap(req.prompt, 60)))
+		.. "field[0.5,1.3;4,0.8;count;How many?;]field_close_on_enter[count;false]set_focus[count;true]"
+		.. "button[0.5,2.4;3,0.8;count_ok;OK]button[6.5,2.4;3,0.8;count_back;Back]"
+end
+
 -- show NetHack's current question again (the watchdog in loop.lua: the
 -- game was waiting on one with nothing on screen)
 function ui.reshow()
@@ -549,6 +563,11 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 				return true
 			end
 			local yn = k:match("^yn_(%d+)$") or k:match("^key_(%d+)$")
+			if yn and tonumber(yn) == 35 and req.kind == "yn" then
+				-- (Count: how many first)
+				show("nhv:req", count_dialog(req))
+				return true
+			end
 			if yn then
 				answered()
 				close("nhv:req")
@@ -589,6 +608,21 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 			answered()
 			close("nhv:req")
 			nh.answer_key(fields.keytext:sub(1, 1))
+			return true
+		end
+		if fields.count_back then
+			show_request(req) -- (back to the question)
+			return true
+		end
+		if fields.count_ok or fields.key_enter_field == "count" then
+			local n = tonumber(fields.count or "")
+			if not n or n < 0 then
+				show("nhv:req", count_dialog(req)) -- (not a number: ask again)
+				return true
+			end
+			answered()
+			close("nhv:req")
+			nh.answer_text(("#%d"):format(math.floor(n)))
 			return true
 		end
 		if fields.line_ok or fields.key_enter_field == "line" then

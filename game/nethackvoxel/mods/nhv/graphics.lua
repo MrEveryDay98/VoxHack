@@ -31,12 +31,14 @@ local TIME = {"Superhot", "Real time"}
 local SPRITES = {"Extruded (3D)", "Flat"}
 local ASCII = {"Off", "On (F4)"}
 local DISTANT = {"Sharp", "Smoothed (blurry)"}
-local SHADOWS = {"On", "Off"}
+local SHADOWS = {"Off", "On"}
 local SHADOW_OPACITY = {{20, "20%"}, {40, "40%"}, {60, "60%"}, {80, "80%"}, {100, "100% (solid)"}}
 -- recording demos (the VoxHack engine's nhv_demo: each session from its
 -- start, to engine/demos; played from the title's Demos, demos.lua - where
 -- this is too - or with engine/demos/Play Demo.bat)
 local DEMOS = {"Off", "On (next start)"}
+-- (update.lua: asks GitHub once a session; the title says if there's a newer one)
+local UPDATES = {"Off", "On"}
 local RETRO = {"Off", "On"}
 -- the voice lines are spoken in (sound.voice_mode): SAM, Animalese, or
 -- none - what's said is still written; recorded voices still play
@@ -209,10 +211,12 @@ function graphics.formspec()
 	add(row(y, "Square light", "square", table.concat(SQUARE, ","), square == "off" and 1 or 2))
 	add(row(y, "Distant textures", "distant", table.concat(DISTANT, ","),
 		core.settings:get_bool("mip_map", false) and 2 or 1))
-	add(row(y, "Shadows", "shadows", table.concat(SHADOWS, ","), core.settings:get_bool("nhv_shadows", false) and 1 or 2))
+	add(row(y, "Shadows", "shadows", table.concat(SHADOWS, ","), core.settings:get_bool("nhv_shadows", false) and 2 or 1))
 	add(row(y, "Shadow opacity", "shadow_opacity", labels(SHADOW_OPACITY), pick(SHADOW_OPACITY, "nhv_shadow_opacity", 60)))
 	add(row(y, "Record demos", "demos", table.concat(DEMOS, ","),
 		core.settings:get_bool("nhv_demo_record", false) and 2 or 1))
+	add(row(y, "Check for updates", "updates", table.concat(UPDATES, ","),
+		core.settings:get_bool("nhv_update_check", true) and 2 or 1))
 	add("label[0.5," .. (y + 0.5) .. ";" .. theme.dim("Retro mode: a small old screen, scaled up") .. "]", 1.0)
 	add(row(y, "Retro mode", "retro", table.concat(RETRO, ","), retro and 2 or 1))
 	add(row(y, "Resolution", "retro_res", names(RETRO_RES), choice(RETRO_RES, "nhv_retro_res", "800x600")))
@@ -439,8 +443,8 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 		changed = true
 	end
 	local sh = tonumber(fields.shadows)
-	if sh and (sh == 1) ~= core.settings:get_bool("nhv_shadows", false) then
-		core.settings:set_bool("nhv_shadows", sh == 1) -- (shadows.lua, at once)
+	if sh and (sh == 2) ~= core.settings:get_bool("nhv_shadows", false) then
+		core.settings:set_bool("nhv_shadows", sh == 2) -- (shadows.lua, at once)
 		changed = true
 	end
 	local vc = VOICES[tonumber(fields.voices) or 0]
@@ -467,6 +471,11 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 	if sh and (sh == 1) ~= core.settings:get_bool("nhv_speech_heads", true) then
 		core.settings:set_bool("nhv_speech_heads", sh == 1)
 		nhv.speech.clear()
+		changed = true
+	end
+	local up = tonumber(fields.updates)
+	if up and (up == 2) ~= core.settings:get_bool("nhv_update_check", true) then
+		core.settings:set_bool("nhv_update_check", up == 2)
 		changed = true
 	end
 	local dm = tonumber(fields.demos)

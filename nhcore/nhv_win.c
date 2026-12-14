@@ -548,6 +548,13 @@ nhv_yn_function(const char *query, const char *resp, char def)
     wait_for(NHV_REQ_YN, query, resp, def, &in);
     ch = (in.type == NHV_Q_KEY) ? in.key
                                 : (in.str[0] ? (unsigned char) in.str[0] : 0);
+    if (ch == '#' && resp && strchr(resp, '#')) {
+        /* a count (the Count choice answers "#12"); a bare '#' counts
+           0, which the callers take as no - never a stale number */
+        yn_number = (in.type == NHV_Q_KEY) ? 0L : atol(in.str + 1);
+        if (yn_number < 0)
+            yn_number = 0;
+    }
     if (resp && *resp) {
         if (ch == '\033') {
             ch = strchr(resp, 'q') ? 'q' : strchr(resp, 'n') ? 'n' : def;
