@@ -41,6 +41,21 @@ body.layer-modal {
 	align-items: center;
 	background-color: #00000060;
 }
+/* ... never bigger than the screen (a small retro screen, big text): its
+   scrolling part - a menu's list, a wiki page - gives way */
+body.layer-modal > .panel {
+	max-width: 96vw;
+	max-height: 96vh;
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	overflow-y: auto; /* (still too much - very big text: it scrolls) */
+}
+body.layer-modal > .panel > * { flex-shrink: 0; }
+body.layer-modal > .panel > .scroll { flex-shrink: 1; min-height: 20dp; }
+/* (and a row of buttons too wide for it goes on to another line) */
+body.layer-modal .row { flex-wrap: wrap; }
+body.layer-modal .row > .button { margin-bottom: 4dp; }
 
 /* containers */
 .panel {
@@ -75,6 +90,12 @@ body.layer-modal {
 .link, .a { color: #78C8FF; }
 .link:hover { color: #FFFFFF; }
 
+/* moving between controls with the keys or a controller (Tab, the arrows,
+   the d-pad): the one there marked - not after a click */
+.button, .toggle, .link { tab-index: auto; nav: auto; }
+.button:focus-visible { decorator: ninepatch(button-hover-outer, button-hover-inner); color: #FFFF55; }
+.link:focus-visible { color: #FFFFFF; text-decoration: underline; }
+
 /* scrolling: a thin bar, no arrows */
 scrollbarvertical { width: 6dp; margin-left: 2dp; }
 scrollbarvertical slidertrack { background-color: #10101880; }
@@ -102,10 +123,11 @@ scrollbarvertical sliderarrowdec, scrollbarvertical sliderarrowinc { width: 0dp;
 	display: flex; flex-direction: row; align-items: center;
 	padding: 1dp 4dp; min-height: 18dp;
 }
-.button.menu-row, .button.menu-row:hover, .button.menu-row:active {
+.button.menu-row, .button.menu-row:hover, .button.menu-row:active, .button.menu-row:focus-visible {
 	decorator: none; text-align: left; min-width: 0dp;
 }
 .menu-row:hover { background-color: #FFFFFF18; }
+.menu-row:focus-visible { background-color: #FFFFFF38; color: #FFFFFF; }
 .menu-row .letter { display: inline-block; width: 16dp; color: #FFFF55; }
 .menu-row .tile { display: inline-block; width: 16dp; height: 16dp; margin-right: 6dp; }
 .menu-row .item-text { display: inline-block; }
