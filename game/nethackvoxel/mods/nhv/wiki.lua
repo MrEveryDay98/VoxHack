@@ -718,6 +718,99 @@ local QUICK = {"Monster", "Object", "Role", "Race", "Alignment", "Prayer", "Elbe
 	"Price identification", "Mazes of Menace", "Gnomish Mines", "Sokoban", "Oracle",
 	"Big Room", "Quest", "Gehennom", "Ascension", "Main Page"}
 
+-- ---------------------------------------------------------------- the new layer
+-- The page on the new layer (screens.ui_enabled: the menu revamp's proof of
+-- concept): its hypertext markup as nodes - a label a line, a span a run of
+-- text in one style (bold, italic, underlined, monospace, bigger, a colour,
+-- a link: its action's name, w<n>), pictures; the text stays text.
+local TAG_CLASS = {b = "b", i = "i", u = "u", mono = "mono", big = "big", bigger = "bigger"}
+
+local function ht_nodes(ht)
+	local lines, line, style, buf = {}, {}, {}, {}
+	local function add_text()
+		local txt = table.concat(buf)
+		buf = {}
+		if txt == "" then
+			return
+		end
+		local cls, color, link = {}, nil, nil
+		for _, s in ipairs(style) do
+			cls[#cls + 1] = s.class
+			color = s.color or color
+			link = s.link or link
+		end
+		line[#line + 1] = {type = link and "link" or "span", id = link, text = txt, color = color,
+			class = #cls > 0 and table.concat(cls, " ") or nil}
+	end
+	local function end_line()
+		add_text()
+		lines[#lines + 1] = #line > 0 and {type = "label", class = "wiki-line", children = line}
+			or {type = "label", class = "wiki-gap"}
+		line = {}
+	end
+	local pos = 1
+	while pos <= #ht do
+		local c = ht:sub(pos, pos)
+		if c == "\\" then
+			buf[#buf + 1] = ht:sub(pos + 1, pos + 1)
+			pos = pos + 2
+		elseif c == "\n" then
+			end_line()
+			pos = pos + 1
+		elseif c == "<" then
+			local e = ht:find(">", pos, true)
+			local close, name, attrs = ht:sub(pos + 1, (e or pos) - 1):match("^(/?)(%w+)%s*(.*)$")
+			if not (e and name) then
+				buf[#buf + 1] = c
+				pos = pos + 1
+			else
+				add_text()
+				pos = e + 1
+				if close == "/" then
+					for k = #style, 1, -1 do
+						if style[k].tag == name then
+							table.remove(style, k)
+							break
+						end
+					end
+				elseif name == "img" then
+					local img = attrs:match("name=(%S+)")
+					local w, h = tonumber(attrs:match("width=(%d+)")), tonumber(attrs:match("height=(%d+)"))
+					if img then
+						line[#line + 1] = {type = "image", class = "wiki-img", texture = img, width = w, height = h}
+					end
+				elseif name == "style" then
+					style[#style + 1] = {tag = name, color = attrs:match("color=(#%x+)")}
+				elseif name == "action" then
+					style[#style + 1] = {tag = name, link = attrs:match("name=(%w+)"), class = "a"}
+				elseif TAG_CLASS[name] then
+					style[#style + 1] = {tag = name, class = TAG_CLASS[name]}
+				end -- (global, tag, center: the formspec's own)
+			end
+		else
+			local nxt = ht:find("[\\\n<]", pos) or #ht + 1
+			buf[#buf + 1] = ht:sub(pos, nxt - 1)
+			pos = nxt
+		end
+	end
+	end_line()
+	return lines
+end
+
+local function show_ui(player, ht, credit)
+	nhv.screens.ui_open(player, FORM, {type = "panel", class = "wiki", children = {
+		{type = "row", class = "wiki-bar", children = {
+			{type = "button", id = "back", text = "<"},
+			{type = "button", id = "fwd", text = ">"},
+			{type = "button", id = "home", text = "Home"},
+			{type = "spacer"},
+			{type = "button", id = "close", text = "Close"},
+		}},
+		{type = "scroll", class = "wiki-page", children = ht_nodes(ht)},
+		{type = "label", class = "wiki-credit", text = credit},
+	}})
+end
+
 local function show(body, title, note)
 	local player = nhv.player.get()
 	if not player then
@@ -737,6 +830,12 @@ local function show(body, title, note)
 	local credit = title and title ~= ""
 		and ("From NetHackWiki (nethackwiki.com/wiki/%s), CC BY-SA 3.0"):format(title:gsub(" ", "_"))
 		or "NetHackWiki: the NetHack wiki, nethackwiki.com (CC BY-SA 3.0)"
+	if nhv.screens.ui_enabled() then
+		view.open = true
+		show_ui(player, ht, credit)
+		nhv.player.freeze(true)
+		return
+	end
 	local fs = nhv.theme.head(w, h)
 		.. "button[0.3,0.3;1.0,0.8;back;<]button[1.4,0.3;1.0,0.8;fwd;>]"
 		.. "button[2.5,0.3;1.6,0.8;home;Home]"
@@ -904,6 +1003,18 @@ end
 nhv.screens.on(FORM, function(player, formname, fields)
 	if formname ~= FORM then
 		return
+	end
+	-- (the new layer's: Close a click; a link, its action's name)
+	if fields.close then
+		nhv.screens.ui_close(player, FORM)
+		fields.quit = "true"
+	end
+	local link
+	for k in pairs(fields) do
+		link = link or (k:match("^w%d+$") and k)
+	end
+	if link then
+		fields.page = "action:" .. link
 	end
 	if fields.quit then
 		-- (Esc, Close, or F2 again)

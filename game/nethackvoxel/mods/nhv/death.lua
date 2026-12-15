@@ -158,6 +158,14 @@ end
 local function show_ask(player, step)
 	local req = scene.ask
 	nhv.ui.open = "nhv:req"
+	if nhv.screens.ui_enabled() then
+		-- (the new layer fades it in itself: shown once)
+		if step == 1 then
+			nhv.ui.yn_ui(req, {fade_in = FADE})
+			nhv.sound.hook("dialog_open")
+		end
+		return
+	end
 	nhv.screens.show(player:get_player_name(), "nhv:req", nhv.ui.yn_fading(req, step / FADE_STEPS))
 	if step == 1 then
 		nhv.sound.hook("dialog_open")

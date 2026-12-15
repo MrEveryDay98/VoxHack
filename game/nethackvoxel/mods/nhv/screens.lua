@@ -66,6 +66,10 @@ end
 function screens.close(player, formname)
 	local pname = pname_of(player)
 	if pname then
+		-- (a screen of that name on the new layer, too)
+		if formname and formname ~= "" and screens.ui_is_open then
+			screens.ui_close(pname, formname)
+		end
 		core.close_formspec(pname, formname or "")
 	end
 end
@@ -125,21 +129,28 @@ end)
 -- The menu revamp's proof of concept (docs/menu-revamp.md): screens drawn by
 -- the engine's RmlUi, sent as trees of nodes (core.nhv_ui_send). What's done
 -- on them comes back to the same handlers as formspecs' (screens.on), as
--- fields: a button clicked, its id = "1"; Esc, quit = "true" (the screen
--- closed first, as a formspec is).
---   screens.ui_open(player, name, tree, opts)   opts: layer ("modal"),
---       capture (default true: takes the mouse and keys - the game paused,
---       the cursor freed), keys ({y = "yes"}: a key clicks a button)
+-- fields: a button or link clicked, its id = "1"; a toggle flipped, its id =
+-- "true" or "false" (as a formspec checkbox's); Esc, quit = "true" (the
+-- screen closed first, as a formspec is).
+--   screens.ui_enabled()                        the new menus on (the
+--       setting nhv_new_menus: /nhvui on, /nhvui off)
+--   screens.ui_open(player, name, tree, opts)   opts: layer ("modal", or
+--       "panel": part of the HUD, behind), capture (default true: takes the
+--       mouse and keys - the game paused, the cursor freed), keys ({y =
+--       "yes", Enter = "ok"}: a key works a control), fade_in (seconds)
 --   screens.ui_patch(player, name, id, changes) changes: text, class,
---       texture, children (all made again)
---   screens.ui_close(player, name)
+--       texture, color, checked, value, children (all made again)
+--   screens.ui_close(player, name, opts)        opts.fade_out (seconds)
 --   screens.ui_is_open(player, name)
 --   screens.ui_theme(player)                    the stylesheet sent again
--- A node: {type = "panel" | "row" | "column" | "stack" | "scroll" | "label" |
--- "image" | "button" | "spacer", id = ..., class = "a b", text = ...,
--- texture = (image) a texture string, children = {...}}. Text is only ever
--- text, never markup; looks are the stylesheet's (ui/retro.rcss), in dp - a
--- dp the text size in whole pixels.
+--   screens.tile(tile)                          NetHack's tile's picture
+-- A node: {type = "panel" | "row" | "column" | "stack" | "scroll" | "list" |
+-- "label" | "span" | "link" | "image" | "button" | "toggle" | "bar" |
+-- "spacer", id = ..., class = "a b", text = ..., texture = (image) a texture
+-- string, color = "#rrggbb", width = / height = (dp), checked = (toggle),
+-- value = (bar: 0 ... 1), children = {...}}. Text is only ever text, never
+-- markup; looks are the stylesheet's (ui/retro.rcss), in dp - a dp the text
+-- size in whole pixels.
 -- Every open and patch is a new revision: something done on an older one,
 -- or on a screen since closed, is dropped (as for formspecs above).
 
@@ -169,6 +180,15 @@ local function theme_op()
 	return {op = "theme", rcss = rcss, scale = nhv.theme.text_scale()}
 end
 
+function screens.ui_enabled()
+	return core.settings:get_bool("nhv_new_menus", false)
+end
+
+function screens.tile(tile)
+	local def = core.registered_items[nhv_tiles.item(tile)]
+	return def and def.inventory_image or "blank.png"
+end
+
 function screens.ui_theme(player)
 	local pname = pname_of(player)
 	if pname then
@@ -183,6 +203,9 @@ function screens.ui_open(player, name, tree, opts)
 		return
 	end
 	opts = opts or {}
+	if current[pname] == name then
+		core.close_formspec(pname, name) -- (the formspec of that name gives way)
+	end
 	local st = ui_state(pname)
 	local ops = {}
 	if not st.themed then
@@ -192,7 +215,7 @@ function screens.ui_open(player, name, tree, opts)
 	st.rev = st.rev + 1
 	st.open[name] = st.rev
 	ops[#ops + 1] = {op = "open", screen = name, rev = st.rev, layer = opts.layer or "modal",
-		capture = opts.capture ~= false, keys = opts.keys, tree = tree}
+		capture = opts.capture ~= false, keys = opts.keys, fade_in = opts.fade_in, tree = tree}
 	ui_send(pname, ops)
 end
 
@@ -211,12 +234,12 @@ function screens.ui_patch(player, name, id, changes)
 	ui_send(pname, {op})
 end
 
-function screens.ui_close(player, name)
+function screens.ui_close(player, name, opts)
 	local pname = pname_of(player)
 	local st = pname and ui[pname]
 	if st and st.open[name] then
 		st.open[name] = nil
-		ui_send(pname, {{op = "close", screen = name}})
+		ui_send(pname, {{op = "close", screen = name, fade_out = opts and opts.fade_out}})
 	end
 end
 
@@ -247,6 +270,8 @@ core.register_on_nhv_ui_event(function(player, json)
 	local fields
 	if ev.type == "click" and type(ev.id) == "string" and ev.id ~= "" then
 		fields = {[ev.id] = "1"}
+	elseif ev.type == "change" and type(ev.id) == "string" and ev.id ~= "" then
+		fields = {[ev.id] = ev.value == "true" and "true" or "false"}
 	elseif ev.type == "close_request" then
 		screens.ui_close(player, ev.screen)
 		fields = {quit = "true"}

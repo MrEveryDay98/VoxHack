@@ -31,7 +31,8 @@ local function show(name, fs)
 			core.log("action", "[nhv] formspec " .. name .. ": " .. fs)
 		end
 		-- (a stray click beside NetHack's question mustn't answer it: Esc or
-		-- Cancel only)
+		-- Cancel only; on the new layer, its screen of that name gives way)
+		nhv.screens.ui_close(player, name)
 		nhv.screens.show(player, name, fs, name == "nhv:req" and {dismiss = "ask"} or nil)
 	end
 end
@@ -275,6 +276,80 @@ local function menu_dialog(req)
 	return table.concat(fs)
 end
 
+-- ---------------------------------------------------------------- the new layer
+-- NetHack's yes/no questions and menus on the new layer (screens.ui_enabled:
+-- the menu revamp's proof of concept), answered through the same fields as
+-- the formspecs' (yn_<byte>, sel_<byte>, menu_ok, menu_all, menu_cancel,
+-- quit): the handler below is theirs. Keys work at once, in the engine: a
+-- choice's letter, an item's letter (picks it, or ticks it), "," all, Enter
+-- OK (or the question's default).
+function ui.yn_ui(req, opts)
+	local player = nhv.player.get()
+	if not player then
+		return
+	end
+	local buttons, keys = {}, {}
+	for c in req.choices:gmatch(".") do
+		if c ~= "\27" then
+			local id = ("yn_%d"):format(c:byte())
+			buttons[#buttons + 1] = {type = "button", id = id, text = CHOICE_LABELS[c] or c,
+				class = c == req.default and "default" or nil}
+			keys[c] = id
+		end
+	end
+	if type(req.default) == "string" and keys[req.default] then
+		keys.Enter = keys[req.default]
+	end
+	nhv.screens.ui_open(player, "nhv:req", {type = "panel", class = "dialog", children = {
+		{type = "label", text = req.prompt},
+		{type = "row", class = "buttons", children = buttons},
+	}}, {keys = keys, fade_in = opts and opts.fade_in})
+end
+
+function ui.menu_ui(req)
+	local player = nhv.player.get()
+	if not player then
+		return
+	end
+	local multi = req.menu_how == 2
+	local rows, keys = {}, {}
+	for _, it in ipairs(req.items or {}) do
+		if it.selectable and it.sel ~= "" then
+			local id = ("sel_%d"):format(it.sel:byte())
+			local kids = {}
+			if multi then
+				kids[#kids + 1] = {type = "span", class = "check"}
+			end
+			kids[#kids + 1] = {type = "span", class = "letter", text = it.sel}
+			if it.tile and it.tile >= 0 then
+				kids[#kids + 1] = {type = "image", class = "tile", texture = nhv.screens.tile(it.tile)}
+			else
+				kids[#kids + 1] = {type = "span", class = "tile"}
+			end
+			kids[#kids + 1] = {type = "span", class = "item-text", text = it.text}
+			rows[#rows + 1] = {type = multi and "toggle" or "button", id = id, class = "menu-row",
+				checked = multi and ui.menu_sel[it.sel] == true or nil, children = kids}
+			keys[it.sel] = keys[it.sel] or id
+		else
+			rows[#rows + 1] = {type = "label", class = "menu-header", text = it.text}
+		end
+	end
+	local buttons = {}
+	if multi then
+		buttons[#buttons + 1] = {type = "button", id = "menu_ok", text = "OK"}
+		buttons[#buttons + 1] = {type = "button", id = "menu_all", text = "Select all"}
+		keys[","] = keys[","] or "menu_all"
+		keys.Enter = "menu_ok"
+	end
+	buttons[#buttons + 1] = {type = "spacer"}
+	buttons[#buttons + 1] = {type = "button", id = "menu_cancel", text = "Cancel"}
+	nhv.screens.ui_open(player, "nhv:req", {type = "panel", class = "dialog menu", children = {
+		{type = "label", class = "title", text = req.prompt ~= "" and req.prompt or "Choose"},
+		{type = "scroll", class = "menu-list", children = rows},
+		{type = "row", class = "buttons", children = buttons},
+	}}, {keys = keys})
+end
+
 local function line_dialog(req)
 	return head(10, 3.5)
 		.. ("label[0.5,0.6;%s]"):format(E(wrap(req.prompt, 60)))
@@ -400,6 +475,8 @@ local function show_request(req)
 			local texts = ui.pending_text
 			ui.pending_text = {}
 			show("nhv:req", yn_with_text(req, texts))
+		elseif nhv.screens.ui_enabled() then
+			ui.yn_ui(req)
 		else
 			show("nhv:req", yn_dialog(req))
 		end
@@ -411,7 +488,11 @@ local function show_request(req)
 			end
 		end
 		ui.open = "nhv:req"
-		show("nhv:req", menu_dialog(req))
+		if nhv.screens.ui_enabled() and not (nhv.spells and nhv.spells.is_menu(req)) then
+			ui.menu_ui(req)
+		else
+			show("nhv:req", menu_dialog(req))
+		end
 	elseif req.kind == "line" then
 		ui.open = "nhv:req"
 		show("nhv:req", line_dialog(req))
