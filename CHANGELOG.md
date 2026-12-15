@@ -2,6 +2,18 @@
 
 Downloads: [GitHub releases](https://github.com/MrEveryDay98/VoxHack/releases) · [itch.io](https://mreveryday.itch.io/voxhack)
 
+## v0.22.0 (alpha) - 2026-12-14
+
+- **Clicking beside a question no longer cancels it.** NetHack's yes/no questions and their choices stay open until you pick an answer.
+- **"Count..." asks how many**, on questions that offer it (eating or picking up one of a stack, and the like), and NetHack takes that number.
+- **The Controls list shows only VoxHack's keys, under VoxHack's names:** Attack, Act, Fire, Kick, Zap, Spell, Eat, Search, Pick up, NetHack command line, Overhead map, Message log and the rest, grouped. VoxHack's own keys (search, pay, look at, pick up, invoke, wiki, ASCII, retro and sprites) can be rebound there. Luanti's keys that do nothing in VoxHack (fly, noclip, the minimap, hotbar slots 6 to 32, drop, view range...) are gone from the list.
+- **Check for updates** can be turned off in Options.
+- Shadows in Options reads Off / On like the other rows.
+- VoxHack's settings no longer show up in Luanti's own Settings dialog; they're all in Options.
+- The update check no longer redraws New character or Demos over what you were doing; only the title menu itself.
+- Touch controls are off on Windows instead of switching on with a touch screen.
+- **No networking:** the game's two halves talk through memory instead of a network connection to your own computer. No sockets, no ports, nothing a firewall can ask about.
+
 ## v0.21.0 (alpha) - 2026-11-04
 
 - **Shift+Z zooms the corner map in:** the squares around you in tiles, pixel perfect, as the full map draws them, sliding smoothly as you walk. It fits the corner map's box or the side bar's, in retro mode too. Press it again for the pixel map; your choice is kept.
