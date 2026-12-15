@@ -246,13 +246,13 @@ All of `ui.lua`'s rules carry over unchanged:
   - UI textures use nearest-neighbour filtering;
   - textures load through Luanti's texture source, so texture strings like `nhv_ui_button.png^[opacity:200` and the `[combine` veils keep working.
   - **It needs one new driver call:** `IVideoDriver::setScissor` (Irrlicht has no persistent clip rectangle).
-  - **Alpha:** RmlUi uses premultiplied alpha and Luanti uses straight alpha; we convert at the boundary. The PoC decides how.
+  - **Alpha:** RmlUi uses premultiplied alpha and Luanti uses straight alpha; we convert at the boundary. **Done in the PoC:** vertex colours are converted to straight alpha, drawn with a straight-alpha blend material. Triangles are re-wound clockwise (Irrlicht's 2D drawing culls back faces).
 - **`RmlFontIrr`** (the font interface) wraps the engine's own font system (`CGUITTFont`). The pixel fonts stay sharp (monochrome, whole-pixel sizes), the side-bar font (`FM_NhvBar`) stays, CJK uses the existing fallback font, and the text-size setting still applies. It needs a small accessor that returns glyph quads instead of drawing them.
 - **`RmlSystemIrr`:** time from the engine clock (demo time during playback, so animations match); logging; clipboard.
 - **`UiHostMenu : GUIModalMenu`** hosts a modal document and translates Irrlicht key and mouse events for RmlUi.
   - HUD and side-bar documents are non-interactive and drawn in the HUD step.
   - The engine updates the RmlUi context once a frame, before drawing.
-- **Build:** vendor RmlUi 6.3 in `external/RmlUi`, Core only (no Lua bindings, no SVG/Lottie), statically linked, using the FreeType the engine already uses. Add an attribution line to the credits (MIT).
+- **Build:** RmlUi 6.3 is vendored in the engine at `external/luanti/lib/rmlui` (with its own `CMakeLists.txt`), Core only (no Lua bindings, no SVG/Lottie), statically linked, using the FreeType the engine already uses. It is credited in `CREDITS.md` (MIT), and releases ship `RmlUi-LICENSE.txt`.
 
 ---
 
@@ -415,6 +415,30 @@ The part volumes multiply the main volume. They're applied in `sound.lua`, on to
   - the binary size increase is measured.
 
 **If the font bridge or alpha/scissor work fails these, switch to the Yoga fallback.** The messages and the Lua API carry over unchanged.
+
+### Results (measured 2026-12-14)
+
+The PoC was built in five steps (engine commits 9e19025 to 535dad7). With `/nhvui on`, NetHack's yes/no questions and menus, the death scene's question (fading in), the wiki and a HUD status panel run on the new layer. They are answered by the formspecs' own handlers. The measurements used an O3 build with `nhv_ui_profile`.
+
+| Criterion | Result |
+|---|---|
+| Retro mode | **Pass**, after a fix in step 5. Tested at 640×480 (a 480×360 screen with whole-number scaling in a 1280×720 window), 800×600 and 800×600 wide, at text scale 1×, 2× and 3×: 1:1 pixels, no grey pixels, the bevelled skin. Screens now never exceed the screen: the list or page shrinks, button rows wrap, and as a last resort the panel scrolls (text 3× on a 480×360 screen holds about 7 lines). |
+| Modern | **Not measured.** The PoC is Pixel only, by decision. |
+| Input | **Mouse clicks and NetHack letters: pass** (tested by the user, including NetHack's two drop menus in a row, after a fix). Tab, the arrows and the controller's d-pad, A and B were added in step 5 and still need the user's test, as do hover and the wheel. |
+| Demos | **Pass.** A recorded game with two drop menus plays back with the same screens, built the same (same element counts), opened and closed at the same moments. Playback shows them without taking input. |
+| CJK | **Pass.** A Japanese item name in a menu row renders through the fallback font. |
+| Frame cost (≤ 0.3 ms) | **Pass for real menus:** the status panel alone takes 0.02 ms; the panel plus a real drop menu (about 100 elements) 0.09-0.11 ms. **Borderline at 100 items:** the panel plus a 100-item menu (723 elements) takes 0.23-0.46 ms, usually about 0.31 ms. |
+| 100-item menu opens (< 5 ms) | **Missed:** 3.1-7.8 ms to build and lay out, plus 1.0-3.6 ms for its first frame, so about 4-9 ms in all. That still fits in one 60 fps frame. A real 14-row drop menu takes 0.6-1.4 ms plus 0.2 ms. |
+| Binary size | `luanti.exe` grew from 9.86 MB (v0.22.0) to 12.01 MB (+2.15 MB); compressed, from 3.86 MB to 4.71 MB (+0.85 MB). |
+
+**Also found:**
+- The pixel font has no Greek ά.
+- Bold and italic draw as regular.
+- At 640×480 with text 1×, the side bars ask for a frame texture 0 pixels wide (`[fill:0x3`, logged as an error). This is the old HUD, not the new layer.
+
+**Fixes for the two near misses, if wanted in phase 1:**
+- Build long lists' rows as they scroll into view.
+- Skip drawing the rows outside a scroll area.
 
 ---
 
