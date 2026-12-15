@@ -93,10 +93,10 @@ end
 function help.show(player)
 	help.open = true
 	nhv.player.freeze(true)
-	core.show_formspec(player:get_player_name(), FORM, help.formspec())
+	nhv.screens.show(player:get_player_name(), FORM, help.formspec())
 end
 
-core.register_on_player_receive_fields(function(player, formname, fields)
+nhv.screens.on(FORM, function(player, formname, fields)
 	if formname ~= FORM then
 		return false
 	end

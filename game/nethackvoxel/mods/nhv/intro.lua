@@ -104,17 +104,17 @@ function intro.start(player)
 		run.ids[#run.ids + 1] = id
 		nhv.showroom.keep[id] = true
 	end
-	core.show_formspec(player:get_player_name(), FORM, skip_formspec())
+	nhv.screens.show(player:get_player_name(), FORM, skip_formspec())
 end
 
 -- to white (told, or skipped)
 local function to_white(player)
-	core.close_formspec(player:get_player_name(), FORM)
+	nhv.screens.close(player:get_player_name(), FORM)
 	nhv.hud.fade(1, WHITE_S, "#FFFFFF")
 	run.phase, run.next_t = "white", core.get_us_time() + (WHITE_S + HOLD_S) * 1e6
 end
 
-core.register_on_player_receive_fields(function(player, formname, fields)
+nhv.screens.on(FORM, function(player, formname, fields)
 	if formname ~= FORM then
 		return false
 	end
@@ -126,7 +126,7 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 		to_white(player)
 	elseif run and (run.phase == "wait" or run.phase == "tell") then
 		-- (Esc, a click: it stays)
-		core.show_formspec(player:get_player_name(), FORM, skip_formspec())
+		nhv.screens.show(player:get_player_name(), FORM, skip_formspec())
 	end
 	return true
 end)

@@ -198,7 +198,7 @@ function quick.show_chooser(player, o)
 			E(("Shift+%d   %s"):format(n, now)))
 	end
 	fs[#fs + 1] = ("button[0.5,%f;8,0.75;clear;Take it out of its slot]"):format(3.2 + quick.SLOTS * 0.85)
-	core.show_formspec(player:get_player_name(), "nhv:quick", table.concat(fs))
+	nhv.screens.show(player:get_player_name(), "nhv:quick", table.concat(fs))
 end
 
 -- A spell's "Quick" (the spell menu: spells.lua): which of the five, and
@@ -236,10 +236,10 @@ function quick.show_spell_chooser(player, name)
 			E(("Ctrl+%d   %s"):format(n, now)))
 	end
 	fs[#fs + 1] = ("button[0.5,%f;8,0.75;clear;Take it out of its slot]"):format(3.2 + quick.SLOTS * 0.85)
-	core.show_formspec(player:get_player_name(), "nhv:quick_spell", table.concat(fs))
+	nhv.screens.show(player:get_player_name(), "nhv:quick_spell", table.concat(fs))
 end
 
-core.register_on_player_receive_fields(function(player, formname, fields)
+nhv.screens.on("nhv:quick_spell", function(player, formname, fields)
 	if formname ~= "nhv:quick_spell" then
 		return
 	end
@@ -259,7 +259,7 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 			end
 			t[n] = {name = c.name, self = self}
 			save_spells(t)
-			core.close_formspec(player:get_player_name(), "nhv:quick_spell")
+			nhv.screens.close(player:get_player_name(), "nhv:quick_spell")
 			nhv.hud.message(("Ctrl+%d: %s%s."):format(n, c.name, self and ", at yourself" or ""))
 			chosen_spell = nil
 			if nhv.hotbar.refresh_layer then
@@ -276,7 +276,7 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 			end
 		end
 		save_spells(t)
-		core.close_formspec(player:get_player_name(), "nhv:quick_spell")
+		nhv.screens.close(player:get_player_name(), "nhv:quick_spell")
 		chosen_spell = nil
 		if nhv.hotbar.refresh_layer then
 			nhv.hotbar.refresh_layer(player)
@@ -285,7 +285,7 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 	return true
 end)
 
-core.register_on_player_receive_fields(function(player, formname, fields)
+nhv.screens.on("nhv:quick", function(player, formname, fields)
 	if formname ~= "nhv:quick" then
 		return
 	end
@@ -298,7 +298,7 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 	for n = 1, quick.SLOTS do
 		if fields["slot_" .. n] then
 			quick.set_item(n, c.o, a.label)
-			core.close_formspec(player:get_player_name(), "nhv:quick")
+			nhv.screens.close(player:get_player_name(), "nhv:quick")
 			nhv.hud.message(("Shift+%d: %s %s."):format(n, a.label, base_name(c.o.name)))
 			chosen = nil
 			if nhv.hotbar.refresh_layer then
@@ -315,7 +315,7 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 				quick.clear(n)
 			end
 		end
-		core.close_formspec(player:get_player_name(), "nhv:quick")
+		nhv.screens.close(player:get_player_name(), "nhv:quick")
 		chosen = nil
 		if nhv.hotbar.refresh_layer then
 			nhv.hotbar.refresh_layer(player)

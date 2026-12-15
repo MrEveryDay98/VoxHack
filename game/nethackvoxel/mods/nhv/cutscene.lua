@@ -95,7 +95,7 @@ local function start(player, p)
 	nhv.actions.drop_waiting()
 	nhv.clock.search_held = false
 	nhv.player.refresh_speed()
-	core.close_formspec(player:get_player_name(), "")
+	nhv.screens.close(player:get_player_name(), "")
 	local pos = player:get_pos()
 	scene = {t = 0, yaw = player:get_look_horizontal(), pitch = player:get_look_vertical(),
 		pos = pos, hud = {}}
@@ -362,7 +362,7 @@ local function asc_start(player, god)
 	nhv.actions.drop_waiting()
 	nhv.clock.search_held = false
 	nhv.player.refresh_speed()
-	core.close_formspec(player:get_player_name(), "")
+	nhv.screens.close(player:get_player_name(), "")
 	local pos = player:get_pos()
 	-- (on the altar's square: the middle of it)
 	local h = nh.snap and nh.snap.hero
@@ -603,7 +603,7 @@ local function asc_step(player, dtime)
 			elseif step > asc.shown then
 				asc.shown = step
 				nhv.ui.open = "nhv:req"
-				core.show_formspec(player:get_player_name(), "nhv:req", nhv.ui.yn_fading(req, step / ASC.ASK_STEPS))
+				nhv.screens.show(player:get_player_name(), "nhv:req", nhv.ui.yn_fading(req, step / ASC.ASK_STEPS))
 				if step == 1 then
 					nhv.sound.hook("dialog_open")
 				end

@@ -146,7 +146,7 @@ function death.take(req)
 		-- (the last question - wizard mode's "Die?" - goes meanwhile)
 		local player = nhv.player.get()
 		if player and nhv.ui.open == "nhv:req" then
-			core.close_formspec(player:get_player_name(), "nhv:req")
+			nhv.screens.close(player:get_player_name(), "nhv:req")
 			nhv.ui.open = nil
 		end
 		return true
@@ -158,7 +158,7 @@ end
 local function show_ask(player, step)
 	local req = scene.ask
 	nhv.ui.open = "nhv:req"
-	core.show_formspec(player:get_player_name(), "nhv:req", nhv.ui.yn_fading(req, step / FADE_STEPS))
+	nhv.screens.show(player:get_player_name(), "nhv:req", nhv.ui.yn_fading(req, step / FADE_STEPS))
 	if step == 1 then
 		nhv.sound.hook("dialog_open")
 	end

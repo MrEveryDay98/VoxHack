@@ -770,20 +770,20 @@ function hotbar.ask_search_count(player)
 	if not player or nhv.ui.open or not nh.ready() then
 		return
 	end
-	core.show_formspec(player:get_player_name(), COUNT_FORM, nhv.theme.head(8, 3.6)
+	nhv.screens.show(player:get_player_name(), COUNT_FORM, nhv.theme.head(8, 3.6)
 		.. "label[0.5,0.7;Search for how many turns?]"
 		.. ("field[0.5,1.3;3,0.8;count;;%d]field_close_on_enter[count;false]"):format(hotbar.search_count)
 		.. "button[3.8,1.3;3.7,0.8;go;Search]"
 		.. "button[3.8,2.4;3.7,0.8;cancel;Cancel]")
 end
 
-core.register_on_player_receive_fields(function(player, formname, fields)
+nhv.screens.on(COUNT_FORM, function(player, formname, fields)
 	if formname ~= COUNT_FORM then
 		return false
 	end
 	if fields.go or fields.key_enter_field == "count" then
 		local n = math.floor(tonumber(fields.count or "") or 0)
-		core.close_formspec(player:get_player_name(), COUNT_FORM)
+		nhv.screens.close(player:get_player_name(), COUNT_FORM)
 		if n >= 1 and nh.ready() and not nhv.clock.busy() then
 			n = math.min(n, 999)
 			hotbar.search_count = n
@@ -791,7 +791,7 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 			nhv.clock.act(tostring(n) .. "s", {kind = "search_count"})
 		end
 	elseif fields.cancel then
-		core.close_formspec(player:get_player_name(), COUNT_FORM)
+		nhv.screens.close(player:get_player_name(), COUNT_FORM)
 	end
 	return true
 end)
@@ -814,7 +814,7 @@ core.register_chatcommand("nhvmenu", {
 	func = function(pname, param)
 		nhv.ui.menu_open = param == "open"
 		if param == "open" and nhv.cutscene and nhv.cutscene.active and not nhv.cutscene.menus_ok then
-			core.close_formspec(pname, "") -- (no inventory during a cutscene; the
+			nhv.screens.close(pname, "") -- (no inventory during a cutscene; the
 			-- ascension's questions once it lets them: cutscene.lua)
 		end
 		return true

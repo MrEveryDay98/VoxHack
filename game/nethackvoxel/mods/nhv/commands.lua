@@ -78,7 +78,7 @@ function commands.show(player)
 	commands.open = true
 	nhv.player.freeze(true)
 	filter()
-	core.show_formspec(player:get_player_name(), FORM, commands.formspec())
+	nhv.screens.show(player:get_player_name(), FORM, commands.formspec())
 end
 
 -- F3: open it (F3 again closes it: the engine does that while it's open)
@@ -102,7 +102,7 @@ end
 -- do the picked one (once the finder has closed)
 local function run(player)
 	local e = shown[picked]
-	core.close_formspec(player:get_player_name(), FORM)
+	nhv.screens.close(player:get_player_name(), FORM)
 	closed()
 	if e and nhv.nh.ready() then
 		core.after(0, function()
@@ -111,7 +111,7 @@ local function run(player)
 	end
 end
 
-core.register_on_player_receive_fields(function(player, formname, fields)
+nhv.screens.on(FORM, function(player, formname, fields)
 	if formname ~= FORM then
 		return false
 	end
@@ -135,7 +135,7 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 		-- typing: the list narrows (the best match picked)
 		query, picked = fields.q, 1
 		filter()
-		core.show_formspec(player:get_player_name(), FORM, commands.formspec())
+		nhv.screens.show(player:get_player_name(), FORM, commands.formspec())
 	elseif fields.key_enter_field == "q" then
 		run(player)
 	end

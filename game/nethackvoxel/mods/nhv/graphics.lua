@@ -248,7 +248,7 @@ function graphics.formspec()
 end
 
 function graphics.show(player)
-	core.show_formspec(player:get_player_name(), "nhv:graphics", graphics.formspec())
+	nhv.screens.show(player:get_player_name(), "nhv:graphics", graphics.formspec())
 end
 
 -- the Options screen's tabs: Game (this) and NetHack (nhopts.lua)
@@ -360,7 +360,7 @@ local function set_num(list, idx, setting, default)
 	return true
 end
 
-core.register_on_player_receive_fields(function(player, formname, fields)
+nhv.screens.on({"", "nhv:graphics"}, function(player, formname, fields)
 	if formname == "" and fields.graphics then
 		graphics.show(player)
 		return true

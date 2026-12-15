@@ -30,19 +30,16 @@ local function show(name, fs)
 		if core.settings:get_bool("nhv_debug") then
 			core.log("action", "[nhv] formspec " .. name .. ": " .. fs)
 		end
-		if name == "nhv:req" then
-			-- (a stray click beside NetHack's question mustn't answer it: Esc
-			-- or Cancel only - the engine's nhv_click_outside)
-			fs = fs .. "nhv_click_outside[false]"
-		end
-		core.show_formspec(player:get_player_name(), name, fs)
+		-- (a stray click beside NetHack's question mustn't answer it: Esc or
+		-- Cancel only)
+		nhv.screens.show(player, name, fs, name == "nhv:req" and {dismiss = "ask"} or nil)
 	end
 end
 
 local function close(name)
 	local player = nhv.player.get()
 	if player then
-		core.close_formspec(player:get_player_name(), name)
+		nhv.screens.close(player:get_player_name(), name)
 	end
 end
 
@@ -526,7 +523,7 @@ local function answered()
 	ui.req = nil
 end
 
-core.register_on_player_receive_fields(function(player, formname, fields)
+nhv.screens.on({"nhv:req", "nhv:item", "nhv:text", ""}, function(player, formname, fields)
 	if formname == "nhv:req" then
 		local req = ui.req
 		if not req or nh.state ~= "waiting" then
@@ -984,7 +981,7 @@ nh.on_snapshot(function(snap)
 	player:set_inventory_formspec(inventory_formspec(snap.inventory))
 end)
 
-core.register_on_player_receive_fields(function(player, formname, fields)
+nhv.screens.on({"", "nhv:equip"}, function(player, formname, fields)
 	if formname == "" then
 		for k in pairs(fields) do
 			local id = k:match("^eq_(%w+)$")
@@ -1074,7 +1071,7 @@ function ui.show_drop_count(o, n)
 		.. "set_focus[count;true]")
 end
 
-core.register_on_player_receive_fields(function(player, formname, fields)
+nhv.screens.on("nhv:dropcount", function(player, formname, fields)
 	if formname ~= "nhv:dropcount" then
 		return
 	end
@@ -1125,7 +1122,7 @@ function ui.show_death()
 		.. "button[4,9.9;6,0.9;totitle;Back to the title screen]")
 end
 
-core.register_on_player_receive_fields(function(player, formname, fields)
+nhv.screens.on("nhv:dead", function(player, formname, fields)
 	if formname ~= "nhv:dead" then
 		return
 	end

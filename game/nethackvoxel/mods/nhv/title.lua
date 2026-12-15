@@ -78,7 +78,7 @@ local function start(player, name, intro)
 	core.settings:write()
 	-- (whichever screen it was started from: the title, the new character
 	-- form or the replace question; only one with the right name closes)
-	core.close_formspec(player:get_player_name(), "")
+	nhv.screens.close(player:get_player_name(), "")
 	if intro then
 		nhv.intro.start(player) -- (its own screen: "Press Enter to skip")
 	else
@@ -102,7 +102,7 @@ core.register_chatcommand("nhvtitle", {
 			return true
 		end
 		if nhv.ui.open then
-			core.close_formspec(pname, "")
+			nhv.screens.close(pname, "")
 			nhv.ui.open = nil
 		end
 		nhv.ui.to_title = true
@@ -207,7 +207,7 @@ end
 -- screen and the music going, then back to the title
 function title.prologue(player)
 	title.open, title.fade_t0, title.on_screen = false, nil, false
-	core.close_formspec(player:get_player_name(), FORM)
+	nhv.screens.close(player:get_player_name(), FORM)
 	nhv.showroom.hide(player)
 	player:hud_set_flags({wielditem = false, crosshair = false, nhv_camera_lock = true})
 	nhv.hud.fade(1, 0.6)
@@ -249,7 +249,7 @@ function title.show(player, fade)
 		nhv.update.check() -- (once a session)
 	end
 	nhv.player.freeze(true)
-	core.show_formspec(player:get_player_name(), FORM, title.formspec(player, fade and 1 or nil))
+	nhv.screens.show(player:get_player_name(), FORM, title.formspec(player, fade and 1 or nil))
 end
 
 -- the menu coming in from black, a step at a time (closed meanwhile - a
@@ -267,7 +267,7 @@ core.register_globalstep(function()
 	local step = math.min(FADE_STEPS, math.floor(k * FADE_STEPS))
 	if step ~= title.fade_step then
 		title.fade_step = step
-		core.show_formspec(player:get_player_name(), FORM,
+		nhv.screens.show(player:get_player_name(), FORM,
 			title.formspec(player, step < FADE_STEPS and 1 - step / FADE_STEPS or nil))
 		if step >= FADE_STEPS then
 			title.fade_t0 = nil
@@ -404,7 +404,7 @@ end
 
 -- the new character form, with its scene behind it
 local function show_new(player)
-	core.show_formspec(player:get_player_name(), NEW, newchar_formspec(player))
+	nhv.screens.show(player:get_player_name(), NEW, newchar_formspec(player))
 	nhv.showroom.show(player)
 end
 
@@ -420,7 +420,7 @@ end
 
 local pending -- name waiting for the replace confirmation
 
-core.register_on_player_receive_fields(function(player, formname, fields)
+nhv.screens.on({FORM, NEW, CONFIRM}, function(player, formname, fields)
 	local pname = player:get_player_name()
 	if formname == FORM then
 		-- (left before it had faded in: no more of it shown over what's next)
@@ -489,7 +489,7 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 		if fields.begin then
 			if has_save(name) then
 				pending = name
-				core.show_formspec(pname, CONFIRM, confirm_formspec(name))
+				nhv.screens.show(pname, CONFIRM, confirm_formspec(name))
 			else
 				start(player, name, true)
 			end

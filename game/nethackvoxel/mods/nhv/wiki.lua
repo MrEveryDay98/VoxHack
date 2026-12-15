@@ -745,7 +745,7 @@ local function show(body, title, note)
 		.. ("hypertext[0.3,1.3;17.4,10.1;page;%s]"):format(E(ht))
 		.. ("label[0.4,11.8;%s]"):format(nhv.theme.dim(E(credit)))
 	view.open = true
-	core.show_formspec(player:get_player_name(), FORM, fs)
+	nhv.screens.show(player:get_player_name(), FORM, fs)
 	nhv.player.freeze(true)
 end
 
@@ -893,7 +893,7 @@ end
 function wiki.close()
 	local player = nhv.player.get()
 	if player and view.open then
-		core.close_formspec(player:get_player_name(), FORM)
+		nhv.screens.close(player:get_player_name(), FORM)
 	end
 	view.open = false
 	if not (nhv.ui and nhv.ui.open) then
@@ -901,7 +901,7 @@ function wiki.close()
 	end
 end
 
-core.register_on_player_receive_fields(function(player, formname, fields)
+nhv.screens.on(FORM, function(player, formname, fields)
 	if formname ~= FORM then
 		return
 	end

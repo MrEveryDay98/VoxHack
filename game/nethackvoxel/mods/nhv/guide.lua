@@ -87,13 +87,13 @@ end
 
 function guide.show(player, page)
 	guide.open = true -- (the message lines make way meanwhile: hud.lua)
-	core.show_formspec(player:get_player_name(), FORM, guide.formspec(page))
+	nhv.screens.show(player:get_player_name(), FORM, guide.formspec(page))
 end
 
 -- from the Options page: back to it when closed
 guide.from_options = false
 
-core.register_on_player_receive_fields(function(player, formname, fields)
+nhv.screens.on(FORM, function(player, formname, fields)
 	if formname ~= FORM then
 		return false
 	end

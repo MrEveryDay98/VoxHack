@@ -409,7 +409,7 @@ end
 local function finish()
 	local player, done = run.player, run.done
 	core.nhv_camera_path(nil)
-	core.close_formspec(player:get_player_name(), FORM)
+	nhv.screens.close(player:get_player_name(), FORM)
 	if nhv.sound then
 		nhv.sound.hush("opening")
 	end
@@ -558,10 +558,10 @@ local function play(player, data, at, done)
 		})
 		run.fade = {from = 1, to = 1, t0 = core.get_us_time(), dur = 1, color = "#000000"}
 	end
-	core.show_formspec(player:get_player_name(), FORM, skip_formspec())
+	nhv.screens.show(player:get_player_name(), FORM, skip_formspec())
 end
 
-core.register_on_player_receive_fields(function(player, formname, fields)
+nhv.screens.on(FORM, function(player, formname, fields)
 	if formname ~= FORM then
 		return false
 	end
@@ -577,7 +577,7 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 		run.events = {{t = now + FADE_S + 0.2, done = true}}
 		run.next_ev = 1
 	elseif run then
-		core.show_formspec(player:get_player_name(), FORM, skip_formspec())
+		nhv.screens.show(player:get_player_name(), FORM, skip_formspec())
 	end
 	return true
 end)

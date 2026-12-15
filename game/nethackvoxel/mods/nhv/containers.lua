@@ -51,7 +51,7 @@ local function close_panel()
 	containers.cid = nil
 	local name = player_name()
 	if name then
-		core.close_formspec(name, FORM)
+		nhv.screens.close(name, FORM)
 	end
 end
 
@@ -158,7 +158,7 @@ function containers.refresh()
 	if name then
 		nhv.ui.open = FORM
 		nhv.player.freeze(true)
-		core.show_formspec(name, FORM, formspec(container_obj(id), contents, mine))
+		nhv.screens.show(name, FORM, formspec(container_obj(id), contents, mine))
 	end
 end
 
@@ -202,7 +202,7 @@ core.register_globalstep(function()
 	end
 end)
 
-core.register_on_player_receive_fields(function(_, formname, fields)
+nhv.screens.on(FORM, function(_, formname, fields)
 	if formname ~= FORM then
 		return false
 	end

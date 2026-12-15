@@ -172,7 +172,7 @@ local function delete_old_formspec(n)
 end
 
 function demos.show(player)
-	core.show_formspec(player:get_player_name(), FORM, formspec())
+	nhv.screens.show(player:get_player_name(), FORM, formspec())
 end
 
 -- a demo played: the screen to black, the game let go (the engine plays it,
@@ -184,7 +184,7 @@ local function play(player, d)
 	end
 	local pname = player:get_player_name()
 	nhv.title.open = false
-	core.close_formspec(pname, FORM)
+	nhv.screens.close(pname, FORM)
 	nhv.hud.fade(1, 0.4)
 	if nhv.sound then
 		nhv.sound.stop_music()
@@ -198,10 +198,10 @@ end
 
 local function ask_delete(player, d)
 	asked = d
-	core.show_formspec(player:get_player_name(), DELETE, delete_formspec(d))
+	nhv.screens.show(player:get_player_name(), DELETE, delete_formspec(d))
 end
 
-core.register_on_player_receive_fields(function(player, formname, fields)
+nhv.screens.on({FORM, DELETE, DELETE_OLD}, function(player, formname, fields)
 	if formname == FORM then
 		if fields.record then
 			-- (the engine starts recording as a session begins: from the next one)
@@ -229,7 +229,7 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 			for _, d in ipairs(list) do
 				n = n + (older(d) and 1 or 0)
 			end
-			core.show_formspec(player:get_player_name(), DELETE_OLD, delete_old_formspec(n))
+			nhv.screens.show(player:get_player_name(), DELETE_OLD, delete_old_formspec(n))
 		elseif fields.back or fields.quit then
 			nhv.title.show(player)
 		end

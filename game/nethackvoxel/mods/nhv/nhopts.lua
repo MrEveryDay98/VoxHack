@@ -289,14 +289,14 @@ function nhopts.formspec()
 end
 
 function nhopts.show(player)
-	core.show_formspec(player:get_player_name(), FORM, nhopts.formspec())
+	nhv.screens.show(player:get_player_name(), FORM, nhopts.formspec())
 end
 
 -- (a checkbox's value comes only when it's clicked, as an event of its
 -- own, not with Save: the clicks are kept until Save or Back)
 local ticked = {} -- player name -> {field = "true"/"false"}
 
-core.register_on_player_receive_fields(function(player, formname, fields)
+nhv.screens.on(FORM, function(player, formname, fields)
 	if formname ~= FORM then
 		return false
 	end
@@ -341,7 +341,7 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 			return true
 		end
 		nhv.hud.message("NetHack options saved.")
-		core.close_formspec(pname, FORM)
+		nhv.screens.close(pname, FORM)
 		if nhv.title then
 			nhv.title.back_from(player) -- (opened from the title screen: back to it)
 		end
@@ -351,7 +351,7 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 		ticked[pname] = nil -- (not saved: forgotten)
 	end
 	if fields.back then
-		core.close_formspec(pname, FORM)
+		nhv.screens.close(pname, FORM)
 	end
 	if (fields.back or fields.quit) and nhv.title then
 		nhv.title.back_from(player)

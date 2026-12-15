@@ -618,7 +618,7 @@ local function formspec()
 end
 
 function ach.show(player)
-	core.show_formspec(player:get_player_name(), FORM, formspec())
+	nhv.screens.show(player:get_player_name(), FORM, formspec())
 end
 
 -- (the pause menu's Achievements button)
@@ -633,7 +633,7 @@ core.register_chatcommand("nhvachievements", {
 	end,
 })
 
-core.register_on_player_receive_fields(function(player, formname, fields)
+nhv.screens.on(FORM, function(player, formname, fields)
 	if formname ~= FORM then
 		return false
 	end
@@ -641,7 +641,7 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 		if nhv.title and nhv.title.back_from(player) then -- luacheck: ignore 542
 			-- (opened from the title screen: back to it)
 		elseif fields.back then
-			core.close_formspec(player:get_player_name(), FORM)
+			nhv.screens.close(player:get_player_name(), FORM)
 		end
 	end
 	return true
