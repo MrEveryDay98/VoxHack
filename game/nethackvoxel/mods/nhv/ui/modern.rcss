@@ -1,0 +1,117 @@
+/* The Smooth menu style: flat and dark - see-through panels, soft corners,
+   Luanti's smooth font; what's under the mouse or chosen blue, what's
+   picked yellow, as in Pixel. No pictures: colours and corners only.
+   Frames are a px, whatever the size: thin lines stay sharp. Only looks:
+   layout.rcss, before it, has where things go. */
+
+body { font-size: 16dp; color: #E8EAF0; }
+body.layer-modal { background-color: #00000070; }
+.panel {
+	background-color: #14161EE8; border: 1px #3A4052; border-radius: 8dp;
+	padding: 14dp;
+}
+.title { color: #FFE75C; }
+
+/* buttons, links */
+.button {
+	background-color: #2A2F3D; border: 1px #434A5E; border-radius: 5dp;
+	padding: 5dp 12dp;
+}
+.button:hover { background-color: #3450B8; border-color: #6F8CFF; color: #FFFFFF; }
+.button:active { background-color: #263C8C; border-color: #4C66C8; }
+.button.disabled, .button.disabled:hover { background-color: #20232D; border-color: #2E3340; color: #6C7284; }
+.button.default { border-color: #6F8CFF; color: #FFE75C; }
+.button:focus-visible { background-color: #3450B8; border-color: #FFE75C; color: #FFE75C; }
+.link, .a { color: #82B8FF; }
+.link:hover, .link:focus-visible { color: #FFFFFF; }
+
+/* toggles: a box; ticked, blue with a yellow middle */
+.check {
+	width: 14dp; height: 14dp; box-sizing: border-box; margin-right: 8dp;
+	background-color: #0C0E14; border: 1px #5A6278; border-radius: 3dp;
+}
+.checked .check { background-color: #FFE75C; border: 4dp #3F60D8; }
+.toggle:hover .check { border-color: #6F8CFF; }
+.toggle:hover .toggle-text, .toggle:focus-visible .toggle-text { color: #FFE75C; }
+.toggle.disabled { color: #6C7284; }
+.toggle.disabled .check { border-color: #3A4052; }
+
+/* text fields, choices, key captures: a darker box, its edge blue when
+   it has the keys */
+input.textinput, select.choice, .keycapture {
+	background-color: #0C0E14; border: 1px #434A5E; border-radius: 5dp;
+	padding: 4dp 8dp;
+}
+input.textinput { caret-color: #FFE75C; }
+input.textinput selection { background-color: #3450B8; color: #FFFFFF; }
+input.textinput:hover, select.choice:hover, .keycapture:hover { border-color: #6F8CFF; }
+input.textinput:focus { border-color: #6F8CFF; color: #FFFFFF; }
+select.choice:focus-visible, .keycapture:focus-visible { border-color: #FFE75C; color: #FFE75C; }
+input.textinput.disabled, select.choice.disabled { border-color: #2E3340; color: #6C7284; }
+
+/* choices: an arrow (a box's top edge, its sides see-through) */
+select.choice selectarrow {
+	width: 0dp; height: 0dp; margin-top: 6dp; margin-right: 2dp;
+	border-width: 5dp 5dp 0dp 5dp;
+	border-color: #A0A8BC #A0A8BC00 #A0A8BC00 #A0A8BC00;
+}
+select.choice:hover selectarrow, select.choice:focus-visible selectarrow {
+	border-color: #FFE75C #FFE75C00 #FFE75C00 #FFE75C00;
+}
+select.choice selectbox {
+	padding: 4dp; background-color: #14161E; border: 1px #434A5E; border-radius: 5dp;
+}
+select.choice option { border-radius: 3dp; color: #E8EAF0; }
+select.choice option:hover, select.choice option:checked { background-color: #3450B8; color: #FFE75C; }
+
+.keycapture.listening { background-color: #263C8C; border-color: #FFE75C; color: #FFE75C; }
+
+/* sliders: a thin line, a round handle */
+input.slider slidertrack { height: 4dp; margin-top: 5dp; background-color: #434A5E; border-radius: 2dp; }
+input.slider sliderbar {
+	width: 14dp; height: 14dp;
+	background-color: #A0A8BC; border-radius: 7dp;
+}
+input.slider:hover sliderbar { background-color: #6F8CFF; }
+input.slider:focus-visible sliderbar { background-color: #FFE75C; }
+
+/* tabs: text on a line, the one shown blue */
+.tab-bar { border-bottom: 1px #434A5E; margin-bottom: 8dp; }
+.tab-button {
+	padding: 5dp 12dp; margin-right: 2dp; color: #A0A8BC;
+	border-radius: 5dp 5dp 0dp 0dp;
+}
+.tab-button:hover { background-color: #2A2F3D; color: #FFFFFF; }
+.tab-button.selected { background-color: #3450B8; color: #FFE75C; }
+.tab-button:focus-visible { color: #FFE75C; }
+
+/* scrolling: just the handle, on a faint line */
+scrollbarvertical slidertrack { background-color: #FFFFFF10; border-radius: 3dp; }
+scrollbarvertical sliderbar { background-color: #5A6278; border-radius: 3dp; }
+scrollbarvertical sliderbar:hover, scrollbarvertical sliderbar:active { background-color: #6F8CFF; }
+
+/* bars */
+.bar { height: 20dp; background-color: #3A1216; border-radius: 4dp; }
+.bar-fill { background-color: #C03038; border-radius: 4dp; }
+.bar.pw { background-color: #141C3C; }
+.bar.pw .bar-fill { background-color: #3450B8; }
+.bar-text { left: 6dp; color: #FFFFFF; }
+
+/* NetHack's menus; rows ticked (several picked) show it in their box */
+.menu-row { padding: 2dp 6dp; min-height: 20dp; border-radius: 4dp; }
+.button.menu-row, .button.menu-row:hover, .button.menu-row:active, .button.menu-row:focus-visible {
+	background-color: #00000000; border-width: 0px; padding: 2dp 6dp; border-radius: 4dp; color: #E8EAF0;
+}
+.menu-row:hover, .button.menu-row:hover { background-color: #FFFFFF14; }
+.menu-row:focus-visible, .button.menu-row:focus-visible { background-color: #3450B8; color: #FFFFFF; }
+.menu-row .letter { width: 18dp; color: #FFE75C; }
+.menu-row.checked .item-text { color: #FFE75C; }
+.menu-header { color: #9FB4FF; margin: 6dp 0dp 2dp 0dp; }
+
+/* the wiki */
+.wiki-line { color: #DCDFE8; }
+.wiki-credit { color: #8C94A8; }
+.b { color: #FFFFFF; }
+.i { color: #BCC2D2; }
+.big { font-size: 22dp; }
+.bigger { font-size: 28dp; }

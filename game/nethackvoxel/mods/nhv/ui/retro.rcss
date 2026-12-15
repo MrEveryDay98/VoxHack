@@ -1,8 +1,6 @@
-/* VoxHack's new menu layer (RmlUi; docs/menu-revamp.md): the retro look.
-   Sent whole to the engine by screens.lua. Sizes in dp: a dp is the text
-   size in whole pixels (1x, 2x, 3x), so the pixel font (14 pixels tall) and
-   the frames stay on the pixel grid. RmlUi has no default style: a div is
-   inline until made a block. */
+/* The Pixel menu style: the pixel font (14 pixels tall), bevelled boxes in
+   the 16-colour palette (nhv_ui_*.png). Only looks: layout.rcss, before it,
+   has where things go. */
 
 @spritesheet nhv-panel {
 	src: nhv_ui_panel.png;
@@ -24,78 +22,6 @@
 	button-pressed-outer: 0px 0px 8px 8px;
 	button-pressed-inner: 2px 2px 4px 4px;
 }
-
-body {
-	font-family: voxhack;
-	font-size: 14dp;
-	color: #FFFFFF;
-}
-div { display: block; }
-
-/* layers: a modal screen is centred over a dimmed game */
-body.layer-modal {
-	width: 100%;
-	height: 100%;
-	display: flex;
-	justify-content: center;
-	align-items: center;
-	background-color: #00000060;
-}
-/* ... never bigger than the screen (a small retro screen, big text): its
-   scrolling part - a menu's list, a wiki page - gives way */
-body.layer-modal > .panel {
-	max-width: 96vw;
-	max-height: 96vh;
-	box-sizing: border-box;
-	display: flex;
-	flex-direction: column;
-	overflow-y: auto; /* (still too much - very big text: it scrolls) */
-}
-body.layer-modal > .panel > * { flex-shrink: 0; }
-body.layer-modal > .panel > .scroll { flex-shrink: 1; min-height: 20dp; }
-/* (and a row of buttons too wide for it goes on to another line) */
-body.layer-modal .row { flex-wrap: wrap; }
-body.layer-modal .row > .button { margin-bottom: 4dp; }
-
-/* containers */
-.panel {
-	decorator: ninepatch(panel-outer, panel-inner);
-	padding: 10dp;
-}
-.column { display: flex; flex-direction: column; }
-.row { display: flex; flex-direction: row; align-items: center; margin: 4dp 0dp; }
-.row > div, .row > img { margin-right: 8dp; }
-.spacer { flex: 1; }
-.scroll { overflow-y: auto; }
-
-/* text and pictures */
-.label { }
-.row > .label { flex: 1; }
-.image { width: 32dp; height: 32dp; }
-.title { color: #FFFF55; margin-bottom: 6dp; }
-
-/* controls */
-.button {
-	decorator: ninepatch(button-outer, button-inner);
-	padding: 5dp 10dp;
-	min-width: 64dp;
-	text-align: center;
-}
-.button:hover { decorator: ninepatch(button-hover-outer, button-hover-inner); }
-.button:active { decorator: ninepatch(button-pressed-outer, button-pressed-inner); }
-.button.disabled { color: #808080; }
-
-.hidden { display: none; }
-.span, .link { }
-.link, .a { color: #78C8FF; }
-.link:hover { color: #FFFFFF; }
-
-/* moving between controls with the keys or a controller (Tab, the arrows,
-   the d-pad): the one there marked - not after a click */
-.button, .toggle, .link { tab-index: auto; nav: auto; }
-.button:focus-visible { decorator: ninepatch(button-hover-outer, button-hover-inner); color: #FFFF55; }
-.link:focus-visible { color: #FFFFFF; text-decoration: underline; }
-
 /* the controls' frames: a field's sunken one, a slot's dark box, tabs
    (a button open at the bottom) */
 @spritesheet nhv-field {
@@ -119,133 +45,94 @@ body.layer-modal .row > .button { margin-bottom: 4dp; }
 	tab-on-inner: 2px 2px 4px 4px;
 }
 
-/* toggles (and NetHack's menu rows picking several): a sunken box, then
-   the text; ticked, a yellow square in it */
-.toggle { display: flex; flex-direction: row; align-items: center; padding: 2dp 0dp; }
-.check {
-	display: inline-block; width: 10dp; height: 10dp; margin-right: 6dp;
-	decorator: image(nhv_ui_check.png);
-}
+body { font-size: 14dp; color: #FFFFFF; }
+body.layer-modal { background-color: #00000060; }
+.panel { decorator: ninepatch(panel-outer, panel-inner); padding: 10dp; }
+.title { color: #FFFF55; }
+
+/* buttons, links */
+.button { decorator: ninepatch(button-outer, button-inner); padding: 5dp 10dp; }
+.button:hover { decorator: ninepatch(button-hover-outer, button-hover-inner); }
+.button:active { decorator: ninepatch(button-pressed-outer, button-pressed-inner); }
+.button.disabled { color: #808080; }
+.button.default { color: #FFFF55; }
+.button:focus-visible { decorator: ninepatch(button-hover-outer, button-hover-inner); color: #FFFF55; }
+.link, .a { color: #78C8FF; }
+.link:hover, .link:focus-visible { color: #FFFFFF; }
+
+/* toggles: a sunken box; ticked, a yellow square in it */
+.check { width: 10dp; height: 10dp; decorator: image(nhv_ui_check.png); }
 .checked .check { decorator: image(nhv_ui_check_on.png); }
-.toggle:hover .toggle-text { color: #FFFF55; }
-.toggle:focus-visible .toggle-text { color: #FFFF55; }
+.toggle:hover .toggle-text, .toggle:focus-visible .toggle-text { color: #FFFF55; }
 .toggle.disabled { color: #808080; }
 
 /* text fields, choices, key captures: a field's sunken frame */
 input.textinput, select.choice, .keycapture {
 	decorator: ninepatch(field-outer, field-inner);
 	padding: 3dp 6dp;
-	tab-index: auto;
-	nav: auto;
 }
-input.textinput { display: inline-block; width: 200dp; cursor: text; caret-color: #FFFF55; }
+input.textinput { caret-color: #FFFF55; }
 input.textinput selection { background-color: #0000AA; color: #FFFFFF; }
 input.textinput:focus { color: #FFFF55; }
 input.textinput.disabled, select.choice.disabled { color: #808080; }
 
 /* choices: an arrow; their list in a slot's dark box */
-select.choice { display: inline-block; width: 160dp; }
-select.choice selectvalue { margin-right: 12dp; }
 select.choice selectarrow {
 	width: 8dp; height: 8dp; margin-top: 3dp; margin-right: 1dp;
 	decorator: image(nhv_ui_arrow.png);
 }
 select.choice:hover selectarrow, select.choice:focus-visible selectarrow { decorator: image(nhv_ui_arrow_hover.png); }
 select.choice:focus-visible { color: #FFFF55; }
-select.choice selectbox {
-	margin-top: 2dp; padding: 3dp;
-	decorator: ninepatch(slot-outer, slot-inner);
-	max-height: 160dp; overflow-y: auto;
-}
-select.choice option { padding: 2dp 4dp; color: #FFFFFF; }
+select.choice selectbox { padding: 3dp; decorator: ninepatch(slot-outer, slot-inner); }
+select.choice option { color: #FFFFFF; }
 select.choice option:hover, select.choice option:checked { background-color: #0000AA; color: #FFFF55; }
 
-.keycapture { min-width: 90dp; text-align: center; }
 .keycapture:hover, .keycapture:focus-visible { color: #FFFF55; }
 .keycapture.listening { color: #FFFF55; decorator: ninepatch(slot-outer, slot-inner); }
 
-/* sliders: a sunken track, a button for its handle (Left / Right move it:
-   up and down still move between controls) */
-input.slider { display: inline-block; width: 160dp; height: 14dp; tab-index: auto; nav: vertical; }
+/* sliders: a sunken track, a button for its handle */
 input.slider slidertrack { height: 14dp; decorator: ninepatch(field-outer, field-inner); }
 input.slider sliderbar { width: 8dp; height: 14dp; decorator: ninepatch(button-outer, button-inner); }
 input.slider:hover sliderbar, input.slider:focus-visible sliderbar {
 	decorator: ninepatch(button-hover-outer, button-hover-inner);
 }
-input.slider sliderarrowdec, input.slider sliderarrowinc { width: 0dp; height: 0dp; }
 
-/* tabs: a row of them on a line, the page under it; the one shown blue */
-.tab-bar {
-	display: flex; flex-direction: row; align-items: flex-end;
-	margin-bottom: 6dp; border-bottom: 2dp #AAAAAA;
-}
+/* tabs: the one shown blue */
+.tab-bar { border-bottom: 2dp #AAAAAA; }
 .tab-button {
 	decorator: ninepatch(tab-outer, tab-inner);
 	padding: 4dp 10dp 3dp 10dp; margin-right: 2dp; color: #AAAAAA;
-	tab-index: auto; nav: auto;
 }
 .tab-button:hover { color: #FFFFFF; }
 .tab-button.selected { decorator: ninepatch(tab-on-outer, tab-on-inner); color: #FFFF55; padding-top: 5dp; }
 .tab-button:focus-visible { color: #FFFF55; }
 
-/* grids: cells across, onto the next line */
-.grid { display: flex; flex-direction: row; flex-wrap: wrap; }
-.grid > * { box-sizing: border-box; }
-
-/* scrolling: a thin sunken track, a button's handle, no arrows */
-scrollbarvertical { width: 6dp; margin-left: 2dp; }
+/* scrolling: a sunken track, a button for its handle */
 scrollbarvertical slidertrack { decorator: ninepatch(field-outer, field-inner); }
-scrollbarvertical sliderbar { min-height: 12dp; decorator: ninepatch(button-outer, button-inner); }
+scrollbarvertical sliderbar { decorator: ninepatch(button-outer, button-inner); }
 scrollbarvertical sliderbar:hover, scrollbarvertical sliderbar:active {
 	decorator: ninepatch(button-hover-outer, button-hover-inner);
 }
-scrollbarvertical sliderarrowdec, scrollbarvertical sliderarrowinc { width: 0dp; height: 0dp; }
 
-/* bars (HP, Pw): a fill, the text over it */
-.bar { position: relative; height: 16dp; margin: 2dp 0dp; background-color: #200808; }
-.bar-fill { height: 100%; background-color: #C02020; }
+/* bars */
+.bar { height: 16dp; background-color: #200808; }
+.bar-fill { background-color: #C02020; }
 .bar.pw { background-color: #080820; }
 .bar.pw .bar-fill { background-color: #2040C0; }
-.bar-text { position: absolute; left: 4dp; top: 1dp; }
 
-/* dialogs */
-.dialog { width: 400dp; }
-.buttons { margin-top: 8dp; }
-.button.default { color: #FFFF55; }
-
-/* NetHack's menus: a row an item - its letter, its picture, its name;
-   rows ticked (several picked) show it in their box */
-.dialog.menu { width: 520dp; }
-.menu-list { max-height: 300dp; }
-.menu-row {
-	display: flex; flex-direction: row; align-items: center;
-	padding: 1dp 4dp; min-height: 18dp;
-}
+/* NetHack's menus; rows ticked (several picked) show it in their box */
 .button.menu-row, .button.menu-row:hover, .button.menu-row:active, .button.menu-row:focus-visible {
-	decorator: none; text-align: left; min-width: 0dp;
+	decorator: none; padding: 1dp 4dp;
 }
 .menu-row:hover { background-color: #FFFFFF18; }
 .menu-row:focus-visible { background-color: #FFFFFF38; color: #FFFFFF; }
-.menu-row .letter { display: inline-block; width: 16dp; color: #FFFF55; }
-.menu-row .tile { display: inline-block; width: 16dp; height: 16dp; margin-right: 6dp; }
-.menu-row .item-text { display: inline-block; }
-/* (their box: .check, as a toggle's) */
+.menu-row .letter { color: #FFFF55; }
 .menu-row.checked .item-text { color: #FFFF55; }
-.menu-header { color: #FFD080; margin: 4dp 0dp 2dp 0dp; }
+.menu-header { color: #FFD080; }
 
-/* the status panel (the HUD's layer: no input) */
-body.layer-panel { width: 100%; height: 100%; }
-.status-panel { position: absolute; left: 8dp; bottom: 110dp; width: 180dp; }
-
-/* the wiki: lines of runs of text */
-.wiki { width: 620dp; }
-.wiki-page { height: 360dp; margin: 6dp 0dp; }
+/* the wiki */
 .wiki-line { color: #E8E6DF; }
-.wiki-gap { height: 8dp; }
 .wiki-credit { color: #A3A3AD; }
 .b { color: #FFFFFF; }
 .i { color: #C8C8D0; }
-.u { text-decoration: underline; }
-.mono { font-family: mono; white-space: pre; }
 .big, .bigger { font-size: 28dp; }
-.wiki-img { display: inline-block; }

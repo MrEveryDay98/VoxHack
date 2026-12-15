@@ -1,0 +1,121 @@
+/* VoxHack's new menu layer (RmlUi; docs/menu-revamp.md): what both menu
+   styles share - where things go. How they look is in the style's own
+   sheet, after this one: retro.rcss (Pixel), modern.rcss (Smooth). Sent
+   whole to the engine by screens.lua. Sizes in dp: the text size - in whole
+   pixels in Pixel (1x, 2x, 3x: its font and frames stay on the pixel grid),
+   any in Smooth. RmlUi has no default style: a div is inline until made a
+   block. */
+
+body { font-family: voxhack; }
+div { display: block; }
+
+/* layers: a modal screen is centred over a dimmed game */
+body.layer-modal {
+	width: 100%;
+	height: 100%;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+}
+/* ... never bigger than the screen (a small retro screen, big text): its
+   scrolling part - a menu's list, a wiki page - gives way */
+body.layer-modal > .panel {
+	max-width: 96vw;
+	max-height: 96vh;
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	overflow-y: auto; /* (still too much - very big text: it scrolls) */
+}
+body.layer-modal > .panel > * { flex-shrink: 0; }
+body.layer-modal > .panel > .scroll { flex-shrink: 1; min-height: 20dp; }
+/* (and a row of buttons too wide for it goes on to another line) */
+body.layer-modal .row { flex-wrap: wrap; }
+body.layer-modal .row > .button { margin-bottom: 4dp; }
+
+/* containers */
+.column { display: flex; flex-direction: column; }
+.row { display: flex; flex-direction: row; align-items: center; margin: 4dp 0dp; }
+.row > div, .row > img { margin-right: 8dp; }
+.spacer { flex: 1; }
+.scroll { overflow-y: auto; }
+
+/* text and pictures */
+.row > .label { flex: 1; }
+.image { width: 32dp; height: 32dp; }
+.title { margin-bottom: 6dp; }
+
+/* controls */
+.button { min-width: 64dp; text-align: center; }
+.hidden { display: none; }
+
+/* moving between controls with the keys or a controller (Tab, the arrows,
+   the d-pad): the one there marked by the style (:focus-visible) - not
+   after a click */
+.button, .toggle, .link { tab-index: auto; nav: auto; }
+.link:focus-visible { text-decoration: underline; }
+
+/* toggles (and NetHack's menu rows picking several): a box, then the text */
+.toggle { display: flex; flex-direction: row; align-items: center; padding: 2dp 0dp; }
+.check { display: inline-block; margin-right: 6dp; }
+
+/* text fields, choices, key captures */
+input.textinput, select.choice, .keycapture { tab-index: auto; nav: auto; }
+input.textinput { display: inline-block; width: 200dp; cursor: text; }
+select.choice { display: inline-block; width: 160dp; }
+select.choice selectvalue { margin-right: 12dp; }
+select.choice selectbox { margin-top: 2dp; max-height: 160dp; overflow-y: auto; }
+select.choice option { padding: 2dp 4dp; }
+.keycapture { min-width: 90dp; text-align: center; }
+
+/* sliders (Left / Right move them: up and down still move between
+   controls) */
+input.slider { display: inline-block; width: 160dp; height: 14dp; tab-index: auto; nav: vertical; }
+input.slider sliderarrowdec, input.slider sliderarrowinc { width: 0dp; height: 0dp; }
+
+/* tabs: a row of them on a line, the page under it */
+.tab-bar { display: flex; flex-direction: row; align-items: flex-end; margin-bottom: 6dp; }
+.tab-button { tab-index: auto; nav: auto; }
+
+/* grids: cells across, onto the next line */
+.grid { display: flex; flex-direction: row; flex-wrap: wrap; }
+.grid > * { box-sizing: border-box; }
+
+/* scrolling: a thin bar, no arrows */
+scrollbarvertical { width: 6dp; margin-left: 2dp; }
+scrollbarvertical sliderbar { min-height: 12dp; }
+scrollbarvertical sliderarrowdec, scrollbarvertical sliderarrowinc { width: 0dp; height: 0dp; }
+
+/* bars (HP, Pw): a fill, the text over it */
+.bar { position: relative; margin: 2dp 0dp; }
+.bar-fill { height: 100%; }
+.bar-text { position: absolute; left: 4dp; top: 1dp; }
+
+/* dialogs */
+.dialog { width: 400dp; }
+.buttons { margin-top: 8dp; }
+
+/* NetHack's menus: a row an item - its letter, its picture, its name */
+.dialog.menu { width: 520dp; }
+.menu-list { max-height: 300dp; }
+.menu-row {
+	display: flex; flex-direction: row; align-items: center;
+	padding: 1dp 4dp; min-height: 18dp;
+}
+.button.menu-row { text-align: left; min-width: 0dp; }
+.menu-row .letter { display: inline-block; width: 16dp; }
+.menu-row .tile { display: inline-block; width: 16dp; height: 16dp; margin-right: 6dp; }
+.menu-row .item-text { display: inline-block; }
+.menu-header { margin: 4dp 0dp 2dp 0dp; }
+
+/* the status panel (the HUD's layer: no input) */
+body.layer-panel { width: 100%; height: 100%; }
+.status-panel { position: absolute; left: 8dp; bottom: 110dp; width: 180dp; }
+
+/* the wiki: lines of runs of text */
+.wiki { width: 620dp; }
+.wiki-page { height: 360dp; margin: 6dp 0dp; }
+.wiki-gap { height: 8dp; }
+.u { text-decoration: underline; }
+.mono { font-family: mono; white-space: pre; }
+.wiki-img { display: inline-block; }

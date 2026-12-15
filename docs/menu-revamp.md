@@ -314,7 +314,9 @@ All of `ui.lua`'s rules carry over unchanged:
 - `ui.open` and `ui.persistent` are NetHack's request state and the containers' state, not screen state. They're replaced when those screens move (phases 2 and 5).
 - `/nhvmenu` stays until the engine's own menus are gone (phase 8).
 
-**Pixel art pass:** done (decision 6). **Left:** the Smooth style's stylesheet, which waits on the rest of decision 6.
+**Looks (decision 6):** both done. Layout is shared (`ui/layout.rcss`); each menu style has a sheet of looks only (`ui/retro.rcss` for Pixel, `ui/modern.rcss` for Smooth). Changing the style, text size or menu size restyles open screens at once.
+
+**Left:** your hands-on test of the controls.
 
 ---
 
@@ -482,7 +484,7 @@ The PoC was built in five steps (engine commits 9e19025 to 535dad7). With `/nhvu
 3. **Old demos:** **Decided:** drop them. Raise `DEMO_OLDEST` when the menus switch over. Formspec still stays in the engine, but only for the editors (decision 5).
 4. **HUD and side bars:** **Decided:** move them, last (phase 9).
 5. **Editors:** **Decided:** stay on formspec.
-6. **Art direction:** **Pixel decided:** it keeps the bevelled retro look, and Claude draws the art. *Done 2026-12-14:* checkboxes, tabs and a dropdown arrow drawn in the skin's EGA greys and bevels; key captures, slider and scrollbar tracks reuse the text field's sunken frame, handles the button, a dropdown's list the hotbar slot's box. **Smooth (Modern):** *open* - what it should look like.
+6. **Art direction:** **Pixel decided:** it keeps the bevelled retro look, and Claude draws the art. *Done 2026-12-14:* checkboxes, tabs and a dropdown arrow drawn in the skin's EGA greys and bevels; key captures, slider and scrollbar tracks reuse the text field's sunken frame, handles the button, a dropdown's list the hotbar slot's box. **Smooth (Modern) decided:** flat and dark - see-through panels with soft corners, the smooth font, Pixel's blue and yellow highlights. *Done 2026-12-14*, with no art: colours and corners only.
 7. **Naming:** **Decided:** rename to "Menu style: Pixel / Smooth" (key stays `nhv_interface`).
 8. **Options saving:** ~~open~~ **Decided:** every change applies at once, NetHack tab included, with a per-tab "Reset to defaults" in place of Save / Back.
 9. **Character choices:** ~~open~~ **Decided:** they leave the NetHack tab and live only on the New character screen.

@@ -123,6 +123,19 @@ function theme.box_scale()
 	return k
 end
 
+-- how many pixels a dp of the new menu layer's is (screens.lua), as the
+-- engine makes it: the text size in whole pixels with the pixel font; else
+-- any, grown with the menu size and the display's density
+function theme.ui_scale(player)
+	local k = theme.text_scale()
+	if theme.retro() then
+		return math.max(1, math.floor(k + 0.5))
+	end
+	local info = core.get_player_window_information(player:get_player_name())
+	local gui = info and info.real_gui_scaling or tonumber(core.settings:get("gui_scaling")) or 1
+	return math.max(0.5, math.min(8, k * gui))
+end
+
 -- whether the messages are in the small font: retro mode, the retro
 -- interface (Luanti's "mono" font is it then: hud.lua's text styles)
 function theme.small_messages()
@@ -175,6 +188,9 @@ end
 function theme.apply(player)
 	theme.apply_font()
 	player:set_formspec_prepend(theme.styles())
+	if nhv.screens then
+		nhv.screens.ui_restyle(player) -- (the new menu layer's stylesheet)
+	end
 	-- (the side bars first: the rest is placed in them - sidebars.lua)
 	if nhv.sidebars then
 		nhv.sidebars.rebuild(player)

@@ -6,7 +6,7 @@
 -- new layer too then: ui.lua, death.lua, wiki.lua.) /nhvui opens the test
 -- screen; /nhvui widgets, one with every control (what each sends, said in
 -- the chat); /nhvui reload sends the stylesheet again (after editing
--- ui/retro.rcss). (Goes when the proof of concept is done.)
+-- one: ui/*.rcss). (Goes when the proof of concept is done.)
 
 local screens = nhv.screens
 local NAME = "nhv:ui_poc"
@@ -112,8 +112,7 @@ local function panel_left(player)
 	if not g then
 		return 8
 	end
-	local dp = math.max(1, math.floor(nhv.theme.text_scale() + 0.5))
-	return math.floor(g.w * g.k / dp) + 8
+	return math.floor(g.w * g.k / nhv.theme.ui_scale(player)) + 8
 end
 
 local function stat_values(player, h)
@@ -175,6 +174,27 @@ nhv.nh.on_snapshot(function(snap)
 		end
 	end
 	shown[pname] = v
+end)
+
+-- (the menu style, the sizes or the window changed between turns: the panel
+-- beside the side bar still)
+local since = 0
+core.register_globalstep(function(dtime)
+	since = since + dtime
+	if since < 0.5 then
+		return
+	end
+	since = 0
+	for pname, v in pairs(shown) do
+		local player = core.get_player_by_name(pname)
+		if player and screens.ui_is_open(player, PANEL) then
+			local left = panel_left(player)
+			if left ~= v.panel.left then
+				v.panel = {left = left}
+				screens.ui_patch(player, PANEL, "panel", v.panel)
+			end
+		end
+	end
 end)
 
 core.register_chatcommand("nhvui", {

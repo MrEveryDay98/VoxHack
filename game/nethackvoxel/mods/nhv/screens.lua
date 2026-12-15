@@ -176,12 +176,13 @@ end)
 --       switched in the engine at once, LB / RB too - then said);
 --       keycapture (key = its setting value; text = its name: pressed, the
 --       next key is its new one)
--- Text is only ever text, never markup; looks are the stylesheet's
--- (ui/retro.rcss), in dp - a dp the text size in whole pixels.
+-- Text is only ever text, never markup; looks are the stylesheets': where
+-- things go (ui/layout.rcss), then the menu style's (ui/retro.rcss or
+-- ui/modern.rcss), in dp - a dp the text size (theme.ui_scale).
 -- Every open and patch is a new revision: something done on an older one,
 -- or on a screen since closed, is dropped (as for formspecs above).
 
-local RCSS = core.get_modpath("nhv") .. DIR_DELIM .. "ui" .. DIR_DELIM .. "retro.rcss"
+local RCSS = core.get_modpath("nhv") .. DIR_DELIM .. "ui" .. DIR_DELIM
 -- player name -> {themed = bool, rev = n, open = {name -> rev}, modal =
 -- {name -> {rev = n, at = µs}} (those taking the mouse and keys)}
 local ui = {}
@@ -199,14 +200,20 @@ local function ui_send(pname, ops)
 	core.nhv_ui_send(pname, core.write_json({v = 1, ops = ops}))
 end
 
--- (read each time: an edited stylesheet shows with /nhvui reload)
-local function theme_op()
-	local f = io.open(RCSS, "r")
+local function read_sheet(name)
+	local f = io.open(RCSS .. name, "r")
 	local rcss = f and f:read("*a") or ""
 	if f then
 		f:close()
 	end
-	return {op = "theme", rcss = rcss, scale = nhv.theme.text_scale()}
+	return rcss
+end
+
+-- (read each time: an edited stylesheet shows with /nhvui reload)
+local function theme_op()
+	local retro = nhv.theme.retro()
+	return {op = "theme", scale = nhv.theme.text_scale(), smooth = not retro,
+		rcss = read_sheet("layout.rcss") .. "\n" .. read_sheet(retro and "retro.rcss" or "modern.rcss")}
 end
 
 function screens.ui_enabled()
@@ -223,6 +230,15 @@ function screens.ui_theme(player)
 	if pname then
 		ui_state(pname).themed = true
 		ui_send(pname, {theme_op()})
+	end
+end
+
+-- the menu style or the text size changed (theme.apply): sent again, if
+-- they have one - else it goes with their first screen
+function screens.ui_restyle(player)
+	local pname = pname_of(player)
+	if pname and ui[pname] and ui[pname].themed then
+		screens.ui_theme(player)
 	end
 end
 
