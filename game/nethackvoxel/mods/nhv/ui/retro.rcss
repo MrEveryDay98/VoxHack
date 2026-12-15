@@ -96,23 +96,42 @@ body.layer-modal .row > .button { margin-bottom: 4dp; }
 .button:focus-visible { decorator: ninepatch(button-hover-outer, button-hover-inner); color: #FFFF55; }
 .link:focus-visible { color: #FFFFFF; text-decoration: underline; }
 
-/* toggles: a box, then the text */
-.toggle { display: flex; flex-direction: row; align-items: center; padding: 2dp 0dp; }
-.toggle .check {
-	display: inline-block; width: 8dp; height: 8dp; margin-right: 6dp;
-	border: 1dp #A0A0A0;
-}
-.toggle.checked .check { background-color: #FFFF55; }
-.toggle:hover .toggle-text { color: #FFFF55; }
-.toggle:focus-visible .toggle-text { color: #FFFF55; }
-.toggle.disabled { color: #808080; }
-
-/* text fields, choices, key captures: a field's sunken frame */
+/* the controls' frames: a field's sunken one, a slot's dark box, tabs
+   (a button open at the bottom) */
 @spritesheet nhv-field {
 	src: nhv_ui_field.png;
 	field-outer: 0px 0px 8px 8px;
 	field-inner: 2px 2px 4px 4px;
 }
+@spritesheet nhv-slot {
+	src: nhv_ui_slot.png;
+	slot-outer: 0px 0px 8px 8px;
+	slot-inner: 2px 2px 4px 4px;
+}
+@spritesheet nhv-tab {
+	src: nhv_ui_tab.png;
+	tab-outer: 0px 0px 8px 8px;
+	tab-inner: 2px 2px 4px 4px;
+}
+@spritesheet nhv-tab-on {
+	src: nhv_ui_tab_on.png;
+	tab-on-outer: 0px 0px 8px 8px;
+	tab-on-inner: 2px 2px 4px 4px;
+}
+
+/* toggles (and NetHack's menu rows picking several): a sunken box, then
+   the text; ticked, a yellow square in it */
+.toggle { display: flex; flex-direction: row; align-items: center; padding: 2dp 0dp; }
+.check {
+	display: inline-block; width: 10dp; height: 10dp; margin-right: 6dp;
+	decorator: image(nhv_ui_check.png);
+}
+.checked .check { decorator: image(nhv_ui_check_on.png); }
+.toggle:hover .toggle-text { color: #FFFF55; }
+.toggle:focus-visible .toggle-text { color: #FFFF55; }
+.toggle.disabled { color: #808080; }
+
+/* text fields, choices, key captures: a field's sunken frame */
 input.textinput, select.choice, .keycapture {
 	decorator: ninepatch(field-outer, field-inner);
 	padding: 3dp 6dp;
@@ -120,57 +139,66 @@ input.textinput, select.choice, .keycapture {
 	nav: auto;
 }
 input.textinput { display: inline-block; width: 200dp; cursor: text; caret-color: #FFFF55; }
-input.textinput selection { background-color: #4060A0; color: #FFFFFF; }
+input.textinput selection { background-color: #0000AA; color: #FFFFFF; }
 input.textinput:focus { color: #FFFF55; }
 input.textinput.disabled, select.choice.disabled { color: #808080; }
 
+/* choices: an arrow; their list in a slot's dark box */
 select.choice { display: inline-block; width: 160dp; }
 select.choice selectvalue { margin-right: 12dp; }
-select.choice selectarrow { width: 8dp; height: 8dp; margin-top: 3dp; margin-right: 1dp; background-color: #A0A0A0; }
-select.choice:hover selectarrow, select.choice:focus-visible selectarrow { background-color: #FFFF55; }
+select.choice selectarrow {
+	width: 8dp; height: 8dp; margin-top: 3dp; margin-right: 1dp;
+	decorator: image(nhv_ui_arrow.png);
+}
+select.choice:hover selectarrow, select.choice:focus-visible selectarrow { decorator: image(nhv_ui_arrow_hover.png); }
 select.choice:focus-visible { color: #FFFF55; }
 select.choice selectbox {
-	margin-top: 2dp; padding: 2dp;
-	background-color: #101018; border: 1dp #A0A0A0;
+	margin-top: 2dp; padding: 3dp;
+	decorator: ninepatch(slot-outer, slot-inner);
 	max-height: 160dp; overflow-y: auto;
 }
 select.choice option { padding: 2dp 4dp; color: #FFFFFF; }
-select.choice option:hover, select.choice option:checked { background-color: #FFFFFF30; color: #FFFF55; }
+select.choice option:hover, select.choice option:checked { background-color: #0000AA; color: #FFFF55; }
 
 .keycapture { min-width: 90dp; text-align: center; }
 .keycapture:hover, .keycapture:focus-visible { color: #FFFF55; }
-.keycapture.listening { color: #000000; background-color: #FFFF55; }
+.keycapture.listening { color: #FFFF55; decorator: ninepatch(slot-outer, slot-inner); }
 
-/* sliders: a dark track, a button's bar (Left / Right move it: up and down
-   still move between controls) */
+/* sliders: a sunken track, a button for its handle (Left / Right move it:
+   up and down still move between controls) */
 input.slider { display: inline-block; width: 160dp; height: 14dp; tab-index: auto; nav: vertical; }
-input.slider slidertrack { height: 14dp; background-color: #10101880; border: 1dp #505060; }
+input.slider slidertrack { height: 14dp; decorator: ninepatch(field-outer, field-inner); }
 input.slider sliderbar { width: 8dp; height: 14dp; decorator: ninepatch(button-outer, button-inner); }
 input.slider:hover sliderbar, input.slider:focus-visible sliderbar {
 	decorator: ninepatch(button-hover-outer, button-hover-inner);
 }
 input.slider sliderarrowdec, input.slider sliderarrowinc { width: 0dp; height: 0dp; }
 
-/* tabs: a row of buttons, the page under it */
-.tab-bar { display: flex; flex-direction: row; margin-bottom: 6dp; }
+/* tabs: a row of them on a line, the page under it; the one shown blue */
+.tab-bar {
+	display: flex; flex-direction: row; align-items: flex-end;
+	margin-bottom: 6dp; border-bottom: 2dp #AAAAAA;
+}
 .tab-button {
-	decorator: ninepatch(button-outer, button-inner);
-	padding: 4dp 10dp; margin-right: 4dp; color: #A0A0A0;
+	decorator: ninepatch(tab-outer, tab-inner);
+	padding: 4dp 10dp 3dp 10dp; margin-right: 2dp; color: #AAAAAA;
 	tab-index: auto; nav: auto;
 }
 .tab-button:hover { color: #FFFFFF; }
-.tab-button.selected { decorator: ninepatch(button-hover-outer, button-hover-inner); color: #FFFF55; }
+.tab-button.selected { decorator: ninepatch(tab-on-outer, tab-on-inner); color: #FFFF55; padding-top: 5dp; }
 .tab-button:focus-visible { color: #FFFF55; }
 
 /* grids: cells across, onto the next line */
 .grid { display: flex; flex-direction: row; flex-wrap: wrap; }
 .grid > * { box-sizing: border-box; }
 
-/* scrolling: a thin bar, no arrows */
+/* scrolling: a thin sunken track, a button's handle, no arrows */
 scrollbarvertical { width: 6dp; margin-left: 2dp; }
-scrollbarvertical slidertrack { background-color: #10101880; }
-scrollbarvertical sliderbar { background-color: #8080A0; min-height: 12dp; }
-scrollbarvertical sliderbar:hover { background-color: #C0C0E0; }
+scrollbarvertical slidertrack { decorator: ninepatch(field-outer, field-inner); }
+scrollbarvertical sliderbar { min-height: 12dp; decorator: ninepatch(button-outer, button-inner); }
+scrollbarvertical sliderbar:hover, scrollbarvertical sliderbar:active {
+	decorator: ninepatch(button-hover-outer, button-hover-inner);
+}
 scrollbarvertical sliderarrowdec, scrollbarvertical sliderarrowinc { width: 0dp; height: 0dp; }
 
 /* bars (HP, Pw): a fill, the text over it */
@@ -201,11 +229,7 @@ scrollbarvertical sliderarrowdec, scrollbarvertical sliderarrowinc { width: 0dp;
 .menu-row .letter { display: inline-block; width: 16dp; color: #FFFF55; }
 .menu-row .tile { display: inline-block; width: 16dp; height: 16dp; margin-right: 6dp; }
 .menu-row .item-text { display: inline-block; }
-.menu-row .check {
-	display: inline-block; width: 8dp; height: 8dp; margin-right: 6dp;
-	border: 1dp #A0A0A0;
-}
-.menu-row.checked .check { background-color: #FFFF55; }
+/* (their box: .check, as a toggle's) */
 .menu-row.checked .item-text { color: #FFFF55; }
 .menu-header { color: #FFD080; margin: 4dp 0dp 2dp 0dp; }
 
