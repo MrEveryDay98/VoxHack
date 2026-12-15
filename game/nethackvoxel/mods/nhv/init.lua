@@ -33,6 +33,7 @@ end
 dofile(path .. "util.lua")
 dofile(path .. "theme.lua")
 dofile(path .. "screens.lua")
+dofile(path .. "ui_poc.lua") -- (the menu revamp's proof of concept)
 dofile(path .. "skin.lua")
 dofile(path .. "blocks.lua")
 dofile(path .. "props.lua")

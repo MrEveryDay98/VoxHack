@@ -1,0 +1,76 @@
+/* VoxHack's new menu layer (RmlUi; docs/menu-revamp.md): the retro look.
+   Sent whole to the engine by screens.lua. Sizes in dp: a dp is the text
+   size in whole pixels (1x, 2x, 3x), so the pixel font (14 pixels tall) and
+   the frames stay on the pixel grid. RmlUi has no default style: a div is
+   inline until made a block. */
+
+@spritesheet nhv-panel {
+	src: nhv_ui_panel.png;
+	panel-outer: 0px 0px 16px 16px;
+	panel-inner: 4px 4px 8px 8px;
+}
+@spritesheet nhv-button {
+	src: nhv_ui_button.png;
+	button-outer: 0px 0px 8px 8px;
+	button-inner: 2px 2px 4px 4px;
+}
+@spritesheet nhv-button-hover {
+	src: nhv_ui_button_hover.png;
+	button-hover-outer: 0px 0px 8px 8px;
+	button-hover-inner: 2px 2px 4px 4px;
+}
+@spritesheet nhv-button-pressed {
+	src: nhv_ui_button_pressed.png;
+	button-pressed-outer: 0px 0px 8px 8px;
+	button-pressed-inner: 2px 2px 4px 4px;
+}
+
+body {
+	font-family: voxhack;
+	font-size: 14dp;
+	color: #FFFFFF;
+}
+div { display: block; }
+
+/* layers: a modal screen is centred over a dimmed game */
+body.layer-modal {
+	width: 100%;
+	height: 100%;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	background-color: #00000060;
+}
+
+/* containers */
+.panel {
+	decorator: ninepatch(panel-outer, panel-inner);
+	padding: 10dp;
+}
+.column { display: flex; flex-direction: column; }
+.row { display: flex; flex-direction: row; align-items: center; margin: 4dp 0dp; }
+.row > div, .row > img { margin-right: 8dp; }
+.spacer { flex: 1; }
+.scroll { overflow-y: auto; }
+
+/* text and pictures */
+.label { }
+.row > .label { flex: 1; }
+.image { width: 32dp; height: 32dp; }
+.title { color: #FFFF55; margin-bottom: 6dp; }
+
+/* controls */
+.button {
+	decorator: ninepatch(button-outer, button-inner);
+	padding: 5dp 10dp;
+	min-width: 64dp;
+	text-align: center;
+}
+.button:hover { decorator: ninepatch(button-hover-outer, button-hover-inner); }
+.button:active { decorator: ninepatch(button-pressed-outer, button-pressed-inner); }
+.button.disabled { color: #808080; }
+
+.hidden { display: none; }
+
+/* the proof of concept's test screen (ui_poc.lua) */
+.dialog { width: 400dp; }

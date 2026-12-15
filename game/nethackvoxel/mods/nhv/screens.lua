@@ -120,3 +120,143 @@ core.register_on_player_receive_fields(function(player, formname, fields)
 	end
 	return false
 end)
+
+-- ------------------------------------------------- the new layer (RmlUi)
+-- The menu revamp's proof of concept (docs/menu-revamp.md): screens drawn by
+-- the engine's RmlUi, sent as trees of nodes (core.nhv_ui_send). What's done
+-- on them comes back to the same handlers as formspecs' (screens.on), as
+-- fields: a button clicked, its id = "1"; Esc, quit = "true" (the screen
+-- closed first, as a formspec is).
+--   screens.ui_open(player, name, tree, opts)   opts: layer ("modal"),
+--       capture (default true: takes the mouse and keys - the game paused,
+--       the cursor freed), keys ({y = "yes"}: a key clicks a button)
+--   screens.ui_patch(player, name, id, changes) changes: text, class,
+--       texture, children (all made again)
+--   screens.ui_close(player, name)
+--   screens.ui_is_open(player, name)
+--   screens.ui_theme(player)                    the stylesheet sent again
+-- A node: {type = "panel" | "row" | "column" | "stack" | "scroll" | "label" |
+-- "image" | "button" | "spacer", id = ..., class = "a b", text = ...,
+-- texture = (image) a texture string, children = {...}}. Text is only ever
+-- text, never markup; looks are the stylesheet's (ui/retro.rcss), in dp - a
+-- dp the text size in whole pixels.
+-- Every open and patch is a new revision: something done on an older one,
+-- or on a screen since closed, is dropped (as for formspecs above).
+
+local RCSS = core.get_modpath("nhv") .. DIR_DELIM .. "ui" .. DIR_DELIM .. "retro.rcss"
+local ui = {} -- player name -> {themed = bool, rev = n, open = {name -> rev}}
+
+local function ui_state(pname)
+	local st = ui[pname]
+	if not st then
+		st = {rev = 0, open = {}}
+		ui[pname] = st
+	end
+	return st
+end
+
+local function ui_send(pname, ops)
+	core.nhv_ui_send(pname, core.write_json({v = 1, ops = ops}))
+end
+
+-- (read each time: an edited stylesheet shows with /nhvui reload)
+local function theme_op()
+	local f = io.open(RCSS, "r")
+	local rcss = f and f:read("*a") or ""
+	if f then
+		f:close()
+	end
+	return {op = "theme", rcss = rcss, scale = nhv.theme.text_scale()}
+end
+
+function screens.ui_theme(player)
+	local pname = pname_of(player)
+	if pname then
+		ui_state(pname).themed = true
+		ui_send(pname, {theme_op()})
+	end
+end
+
+function screens.ui_open(player, name, tree, opts)
+	local pname = pname_of(player)
+	if not pname then
+		return
+	end
+	opts = opts or {}
+	local st = ui_state(pname)
+	local ops = {}
+	if not st.themed then
+		st.themed = true
+		ops[1] = theme_op()
+	end
+	st.rev = st.rev + 1
+	st.open[name] = st.rev
+	ops[#ops + 1] = {op = "open", screen = name, rev = st.rev, layer = opts.layer or "modal",
+		capture = opts.capture ~= false, keys = opts.keys, tree = tree}
+	ui_send(pname, ops)
+end
+
+function screens.ui_patch(player, name, id, changes)
+	local pname = pname_of(player)
+	local st = pname and ui[pname]
+	if not st or not st.open[name] then
+		return
+	end
+	st.rev = st.rev + 1
+	st.open[name] = st.rev
+	local op = {op = "patch", screen = name, rev = st.rev, id = id}
+	for k, v in pairs(changes) do
+		op[k] = v
+	end
+	ui_send(pname, {op})
+end
+
+function screens.ui_close(player, name)
+	local pname = pname_of(player)
+	local st = pname and ui[pname]
+	if st and st.open[name] then
+		st.open[name] = nil
+		ui_send(pname, {{op = "close", screen = name}})
+	end
+end
+
+function screens.ui_is_open(player, name)
+	local pname = pname_of(player)
+	return pname ~= nil and ui[pname] ~= nil and ui[pname].open[name] ~= nil
+end
+
+core.register_on_leaveplayer(function(player)
+	ui[player:get_player_name()] = nil
+end)
+
+core.register_on_nhv_ui_event(function(player, json)
+	local pname = player:get_player_name()
+	local ev = core.parse_json(json)
+	if type(ev) ~= "table" or ev.v ~= 1 or type(ev.screen) ~= "string" then
+		return
+	end
+	local st = ui[pname]
+	local rev = st and st.open[ev.screen]
+	if not rev or ev.rev ~= rev then
+		if core.settings:get_bool("nhv_debug") then
+			core.log("action", ("[nhv] screens: dropped %s (revision %s; now %s)"):format(
+				json, tostring(ev.rev), tostring(rev)))
+		end
+		return true
+	end
+	local fields
+	if ev.type == "click" and type(ev.id) == "string" and ev.id ~= "" then
+		fields = {[ev.id] = "1"}
+	elseif ev.type == "close_request" then
+		screens.ui_close(player, ev.screen)
+		fields = {quit = "true"}
+	else
+		return true
+	end
+	for _, h in ipairs(handlers) do
+		if h.names[ev.screen] and h.fn(player, ev.screen, fields) then
+			return true
+		end
+	end
+	return true
+end)
