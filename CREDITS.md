@@ -12,6 +12,7 @@ licence. The licence texts are in the release's `licenses` folder
 | VoxHack core library (`nhcore`) | NetHack General Public License | Built into `nethack.dll` with NetHack. |
 | Luanti 5.18-dev (modified: `external/luanti`, branch nhv) | LGPL-2.1-or-later | Includes IrrlichtMt and the libraries listed in Luanti's `LICENSE.txt`. |
 | TinySoundFont (MIDI playback, in `luanti.exe`) | MIT | Bernhard Schelling. |
+| RmlUi 6.3 (the new menu layer, in `luanti.exe`: `external/luanti/lib/rmlui`) | MIT | CodePoint Ltd, Shift Technology Ltd, and contributors. |
 | The game (`game/nethackvoxel`: Lua, prefabs, areas) | NetHack General Public License (as a work based on NetHack) | See `LICENSE`. |
 | Libraries in `engine/bin` (SDL2, OpenAL Soft, freetype, curl, ...) | Zlib, MIT, BSD, Apache-2.0, LGPL (see `THIRD-PARTY.txt`) | All allow redistribution, including commercially. |
 

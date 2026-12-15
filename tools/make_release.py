@@ -101,7 +101,7 @@ Licenses
 --------
 CREDITS.txt lists what the game is made of and under which licence. The
 licenses folder has the licence texts: NetHack (NetHack General Public
-License), Luanti (LGPL 2.1+), the GeneralUser GS SoundFont, TinySoundFont,
+License), Luanti (LGPL 2.1+), the GeneralUser GS SoundFont, TinySoundFont, RmlUi,
 Animalese (animalese.js, MIT, and its letters, CC BY 4.0) and every bundled library (THIRD-PARTY.txt lists them).
 """
 
@@ -188,6 +188,7 @@ def stage(out):
 		shutil.copy2(sf, os.path.join(lic, "GeneralUser-GS-LICENSE.txt"))
 	shutil.copy2(os.path.join(LUANTI, "src", "client", "sound", "tinysoundfont", "LICENSE.txt"),
 			os.path.join(lic, "TinySoundFont-LICENSE.txt"))
+	shutil.copy2(os.path.join(LUANTI, "lib", "rmlui", "LICENSE.txt"), os.path.join(lic, "RmlUi-LICENSE.txt"))
 	shutil.copy2(os.path.join(GAME, "mods", "nhv_sounds", "animalese", "animalese-LICENSE.md"),
 			os.path.join(lic, "Animalese-LICENSE.txt"))
 	shutil.copy2(os.path.join(ROOT, "CREDITS.md"), os.path.join(out, "CREDITS.txt"))
@@ -273,7 +274,8 @@ def libraries(engine, lic):
 			if not (os.path.isdir(dst) and os.listdir(dst)):
 				sys.exit("no licence text found for " + pkg)
 	lines += ["", "Built into luanti.exe: Luanti (LGPL-2.1-or-later) with IrrlichtMt and the",
-		"libraries listed in Luanti-LICENSE.txt; TinySoundFont (MIT, TinySoundFont-LICENSE.txt).",
+		"libraries listed in Luanti-LICENSE.txt; TinySoundFont (MIT, TinySoundFont-LICENSE.txt);",
+		"RmlUi (MIT, RmlUi-LICENSE.txt).",
 		"nethack.dll: NetHack 3.7 (NetHack General Public License, NetHack-license.txt).",
 		"Fonts in engine\\fonts: Arimo, Cousine (Apache-2.0), Droid Sans Fallback",
 		"(Apache-2.0); their licence files are next to them."]
