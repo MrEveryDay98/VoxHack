@@ -113,7 +113,7 @@ Rough size of the whole job for one developer: **4-7 months** across 10 phases. 
 2. **A stray click outside a NetHack prompt cancels it** (`modalMenu.cpp:109`, enabled for every formspec).
 3. **VoxHack's keys can't be rebound** (`keymap_nhv_*` are not in any settingtypes file).
 4. **`touch_controls` defaults to `auto` on Windows**, so a touchscreen laptop could flip into touch mode and lose mouse look. Set it to `false` in the game's `minetest.conf`.
-5. **Settings callbacks run on the wrong thread.** When Lua writes `hud_scaling` or `gui_scaling`, the engine's change callbacks run on the server thread (`settings.cpp:888`). This hasn't caused visible trouble yet, but it must be fixed before any key-rebinding screen.
+5. **Settings callbacks run on the wrong thread.** When Lua writes `hud_scaling` or `gui_scaling`, the engine's change callbacks run on the server thread (`settings.cpp:888`). This hasn't caused visible trouble yet, but it must be fixed before any key-rebinding screen. *Fixed in phase 1.*
 6. **The Shadows dropdown is reversed** compared with the other on/off rows (`graphics.lua:34`).
 7. **"Count" in yes/no choices sends a raw `#`** (`ui.lua:24`).
 8. **An orphan comment in `settingtypes.txt`.**
@@ -142,8 +142,8 @@ Rough size of the whole job for one developer: **4-7 months** across 10 phases. 
 - **Drawing:** in `DrawHUD::run` (`render/plain.cpp`), through Irrlicht's `IVideoDriver` only. Order: HUD pass, then UI layers, then the "above menus" HUD pass, then the system layer (pause).
   - Drawing through the driver is what keeps retro mode working: retro renders the whole frame, GUI included, into a small virtual screen and scales it up. A library that wrote to OpenGL directly would break that.
 - **Two engine fixes the new layer needs:**
-  1. **Keep receiving messages while paused.** `game.cpp:2500` skips `client->step` while paused, so a Lua pause menu could never update.
-  2. **Deferred settings writes:** `core.nhv_set_client_setting(name, value)` stores the value at once but runs the engine's callbacks on the main thread. This is required for key rebinding and fixes bug 5.
+  1. **Keep receiving messages while paused.** `game.cpp:2500` skips `client->step` while paused, so a Lua pause menu could never update. *Done in phase 1.*
+  2. **Deferred settings writes.** A setting's change callbacks run on the main thread. This is required for key rebinding and fixes bug 5. *Done in phase 1, for every setting Lua writes, so no separate `core.nhv_set_client_setting` is needed: a callback triggered from another thread runs on the main thread at the next frame.*
 
 ### The wire format: a node tree, styled by stylesheets shipped with the game
 
@@ -298,6 +298,23 @@ All of `ui.lua`'s rules carry over unchanged:
 \*Rough effort for one developer who knows the codebase.
 
 **Order rationale:** the prompts come first because they're the most frequent, the simplest widgets and the biggest change in feel. The HUD comes last because it already works and is the largest surface.
+
+### Phase 1 progress (2026-12-14)
+
+**Done:**
+- **Receive while paused** and **settings callbacks on the main thread** (section 3's two engine fixes).
+- **Demo playback draws recorded menus without taking input.** They're kept out of the engine's menu stack, in a slot of their own, so Space, W, S and Esc keep controlling the demo and the pause menu doesn't replace them.
+- **The widget set:** text fields (with IME; Enter submits; `live` ones send every change), sliders, choices, tabs (switched in the engine; LB/RB on a controller), key captures, grids, tiles, and toggles with their box. Every event carries the values of the screen's text fields, sliders, choices and key captures, as a formspec's fields do. `/nhvui widgets` shows them all.
+- **Screen options:** `pause`, `dismiss = "local"`, `close_keys` (a key setting's name follows its binding) and `pass_keys`.
+- **The stack:** `screens.top`, `screens.any_modal` and `screens.chat_open` replace `nhv.ui.menu_open` and `chat_open` everywhere. Lua knows about its own screens the moment it shows them; the engine's own menus and the chat prompt still report through `/nhvmenu` and `/nhvchat`. A screen the engine has closed without telling Lua (the pause menu replacing a formspec) is forgotten after a second.
+- **The PoC's two near misses:** a long list builds its first 32 rows when it opens and the rest 32 a frame, and anything wholly out of sight isn't drawn. A 100-item menu now takes about 2 ms to open plus 2.5 ms for its first frame (was 4-9 ms), and 0.20-0.26 ms a frame while open (was about 0.31 ms).
+
+**Moved:**
+- `richtext` goes to phase 6 (the wiki) and `cellpick` to phase 5 (the map position picker), where they're first used.
+- `ui.open` and `ui.persistent` are NetHack's request state and the containers' state, not screen state. They're replaced when those screens move (phases 2 and 5).
+- `/nhvmenu` stays until the engine's own menus are gone (phase 8).
+
+**Left:** the RCSS theme sheets for both menu styles and the first art pass, which wait on decision 6 (art direction).
 
 ---
 
