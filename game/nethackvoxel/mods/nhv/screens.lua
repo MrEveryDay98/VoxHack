@@ -129,28 +129,53 @@ end)
 -- The menu revamp's proof of concept (docs/menu-revamp.md): screens drawn by
 -- the engine's RmlUi, sent as trees of nodes (core.nhv_ui_send). What's done
 -- on them comes back to the same handlers as formspecs' (screens.on), as
--- fields: a button or link clicked, its id = "1"; a toggle flipped, its id =
--- "true" or "false" (as a formspec checkbox's); Esc, quit = "true" (the
--- screen closed first, as a formspec is).
+-- fields - the values of its text fields, sliders, choices and key
+-- captures (by id: the text, the number, the place in the list from 1, the
+-- key) and what was done: a button or link clicked, its id = "1"; a control
+-- changed, its id = its new value (a toggle's "true" or "false", tabs' tab
+-- from 1 - only then, as a formspec's checkboxes and tabs); Enter in
+-- a text field, key_enter = "true" and key_enter_field = its id (as a
+-- formspec's); a key the screen passes on, key = its setting value
+-- ("SYSTEM_SCANCODE_59"), key_name, key_char; Esc (or a close key, or a
+-- click beside it if dismiss = "local"), quit = "true" (the screen closed
+-- first, as a formspec is).
 --   screens.ui_enabled()                        the new menus on (the
 --       setting nhv_new_menus: /nhvui on, /nhvui off)
 --   screens.ui_open(player, name, tree, opts)   opts: layer ("modal", or
 --       "panel": part of the HUD, behind), capture (default true: takes the
 --       mouse and keys - the game paused, the cursor freed), keys ({y =
---       "yes", Enter = "ok"}: a key works a control), fade_in (seconds)
+--       "yes", Enter = "ok"}: a key works a control), fade_in (seconds),
+--       pause (the game paused under it, as the pause menu does - the
+--       server's steps stop: only what's done on it runs), dismiss ("ask",
+--       the default: a click beside it does nothing; "local": it closes it),
+--       close_keys ({"keymap_nhv_wiki", "KEY_F2"}: keys closing it - a key
+--       setting's, whatever it's bound to, or a key's own name), pass_keys
+--       (keys it has no use for come back, as above)
 --   screens.ui_patch(player, name, id, changes) changes: text, class,
---       texture, color, checked, value, children (all made again)
+--       texture, color, checked, value, options, key, disabled, children
+--       (all made again)
 --   screens.ui_close(player, name, opts)        opts.fade_out (seconds)
 --   screens.ui_is_open(player, name)
 --   screens.ui_theme(player)                    the stylesheet sent again
 --   screens.tile(tile)                          NetHack's tile's picture
--- A node: {type = "panel" | "row" | "column" | "stack" | "scroll" | "list" |
--- "label" | "span" | "link" | "image" | "button" | "toggle" | "bar" |
--- "spacer", id = ..., class = "a b", text = ..., texture = (image) a texture
--- string, color = "#rrggbb", width = / height = (dp), checked = (toggle),
--- value = (bar: 0 ... 1), children = {...}}. Text is only ever text, never
--- markup; looks are the stylesheet's (ui/retro.rcss), in dp - a dp the text
--- size in whole pixels.
+-- A node: {type = ..., id = ..., class = "a b", text = ..., color =
+-- "#rrggbb", width = / height = / left = / top = (dp), disabled = true,
+-- children = {...}}, its type one of
+--   containers: panel, row, column, stack, scroll, list, grid (columns = n:
+--       its children across, n a row)
+--   text and pictures: label, span, link, image (texture = a texture
+--       string), tile (tile = NetHack's tile: its picture), bar (value = 0
+--       ... 1), spacer
+--   controls: button; toggle (checked; its text after a box); textinput
+--       (value; max_length; live: every change sent as it's typed);
+--       slider (value, min, max, step); choice (options = {"a", "b"},
+--       value = 1...); tabs (children = {{type = "tab", title = "Game",
+--       id = ..., children = {...}}, ...}, value = the tab shown, 1...:
+--       switched in the engine at once, LB / RB too - then said);
+--       keycapture (key = its setting value; text = its name: pressed, the
+--       next key is its new one)
+-- Text is only ever text, never markup; looks are the stylesheet's
+-- (ui/retro.rcss), in dp - a dp the text size in whole pixels.
 -- Every open and patch is a new revision: something done on an older one,
 -- or on a screen since closed, is dropped (as for formspecs above).
 
@@ -197,12 +222,33 @@ function screens.ui_theme(player)
 	end
 end
 
+-- (what the engine has no type for, made of what it has: a tile, its
+-- picture; a toggle's text, after its box - the tree changed in place)
+local function lower(node)
+	if type(node) ~= "table" then
+		return node
+	end
+	if node.type == "tile" then
+		node.type = "image"
+		node.texture = node.texture or screens.tile(node.tile)
+		node.tile = nil
+	elseif node.type == "toggle" and node.text and not node.children then
+		node.children = {{type = "span", class = "check"}, {type = "span", class = "toggle-text", text = node.text}}
+		node.text = nil
+	end
+	for _, child in ipairs(node.children or {}) do
+		lower(child)
+	end
+	return node
+end
+
 function screens.ui_open(player, name, tree, opts)
 	local pname = pname_of(player)
 	if not pname then
 		return
 	end
 	opts = opts or {}
+	lower(tree)
 	if current[pname] == name then
 		core.close_formspec(pname, name) -- (the formspec of that name gives way)
 	end
@@ -215,7 +261,9 @@ function screens.ui_open(player, name, tree, opts)
 	st.rev = st.rev + 1
 	st.open[name] = st.rev
 	ops[#ops + 1] = {op = "open", screen = name, rev = st.rev, layer = opts.layer or "modal",
-		capture = opts.capture ~= false, keys = opts.keys, fade_in = opts.fade_in, tree = tree}
+		capture = opts.capture ~= false, keys = opts.keys, fade_in = opts.fade_in, tree = tree,
+		pause = opts.pause or nil, dismiss = opts.dismiss, close_keys = opts.close_keys,
+		pass_keys = opts.pass_keys or nil}
 	ui_send(pname, ops)
 end
 
@@ -230,6 +278,9 @@ function screens.ui_patch(player, name, id, changes)
 	local op = {op = "patch", screen = name, rev = st.rev, id = id}
 	for k, v in pairs(changes) do
 		op[k] = v
+	end
+	for _, child in ipairs(op.children or {}) do
+		lower(child)
 	end
 	ui_send(pname, {op})
 end
@@ -267,14 +318,30 @@ core.register_on_nhv_ui_event(function(player, json)
 		end
 		return true
 	end
-	local fields
-	if ev.type == "click" and type(ev.id) == "string" and ev.id ~= "" then
-		fields = {[ev.id] = "1"}
-	elseif ev.type == "change" and type(ev.id) == "string" and ev.id ~= "" then
-		fields = {[ev.id] = ev.value == "true" and "true" or "false"}
+	-- (every control's value, as a formspec's fields)
+	local fields = {}
+	if type(ev.values) == "table" then
+		for k, v in pairs(ev.values) do
+			if type(k) == "string" and type(v) == "string" then
+				fields[k] = v
+			end
+		end
+	end
+	local id = type(ev.id) == "string" and ev.id ~= "" and ev.id or nil
+	local value = type(ev.value) == "string" and ev.value or ""
+	if ev.type == "click" and id then
+		fields[id] = "1"
+	elseif ev.type == "change" and id then
+		fields[id] = value
+	elseif ev.type == "submit" and id then
+		fields[id] = value
+		fields.key_enter, fields.key_enter_field = "true", id
+	elseif ev.type == "key" and type(ev.key) == "string" then
+		fields.key, fields.key_name = ev.key, value
+		fields.key_char = type(ev.char) == "string" and ev.char or nil
 	elseif ev.type == "close_request" then
 		screens.ui_close(player, ev.screen)
-		fields = {quit = "true"}
+		fields.quit = "true"
 	else
 		return true
 	end

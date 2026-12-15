@@ -96,6 +96,76 @@ body.layer-modal .row > .button { margin-bottom: 4dp; }
 .button:focus-visible { decorator: ninepatch(button-hover-outer, button-hover-inner); color: #FFFF55; }
 .link:focus-visible { color: #FFFFFF; text-decoration: underline; }
 
+/* toggles: a box, then the text */
+.toggle { display: flex; flex-direction: row; align-items: center; padding: 2dp 0dp; }
+.toggle .check {
+	display: inline-block; width: 8dp; height: 8dp; margin-right: 6dp;
+	border: 1dp #A0A0A0;
+}
+.toggle.checked .check { background-color: #FFFF55; }
+.toggle:hover .toggle-text { color: #FFFF55; }
+.toggle:focus-visible .toggle-text { color: #FFFF55; }
+.toggle.disabled { color: #808080; }
+
+/* text fields, choices, key captures: a field's sunken frame */
+@spritesheet nhv-field {
+	src: nhv_ui_field.png;
+	field-outer: 0px 0px 8px 8px;
+	field-inner: 2px 2px 4px 4px;
+}
+input.textinput, select.choice, .keycapture {
+	decorator: ninepatch(field-outer, field-inner);
+	padding: 3dp 6dp;
+	tab-index: auto;
+	nav: auto;
+}
+input.textinput { display: inline-block; width: 200dp; cursor: text; caret-color: #FFFF55; }
+input.textinput selection { background-color: #4060A0; color: #FFFFFF; }
+input.textinput:focus { color: #FFFF55; }
+input.textinput.disabled, select.choice.disabled { color: #808080; }
+
+select.choice { display: inline-block; width: 160dp; }
+select.choice selectvalue { margin-right: 12dp; }
+select.choice selectarrow { width: 8dp; height: 8dp; margin-top: 3dp; margin-right: 1dp; background-color: #A0A0A0; }
+select.choice:hover selectarrow, select.choice:focus-visible selectarrow { background-color: #FFFF55; }
+select.choice:focus-visible { color: #FFFF55; }
+select.choice selectbox {
+	margin-top: 2dp; padding: 2dp;
+	background-color: #101018; border: 1dp #A0A0A0;
+	max-height: 160dp; overflow-y: auto;
+}
+select.choice option { padding: 2dp 4dp; color: #FFFFFF; }
+select.choice option:hover, select.choice option:checked { background-color: #FFFFFF30; color: #FFFF55; }
+
+.keycapture { min-width: 90dp; text-align: center; }
+.keycapture:hover, .keycapture:focus-visible { color: #FFFF55; }
+.keycapture.listening { color: #000000; background-color: #FFFF55; }
+
+/* sliders: a dark track, a button's bar (Left / Right move it: up and down
+   still move between controls) */
+input.slider { display: inline-block; width: 160dp; height: 14dp; tab-index: auto; nav: vertical; }
+input.slider slidertrack { height: 14dp; background-color: #10101880; border: 1dp #505060; }
+input.slider sliderbar { width: 8dp; height: 14dp; decorator: ninepatch(button-outer, button-inner); }
+input.slider:hover sliderbar, input.slider:focus-visible sliderbar {
+	decorator: ninepatch(button-hover-outer, button-hover-inner);
+}
+input.slider sliderarrowdec, input.slider sliderarrowinc { width: 0dp; height: 0dp; }
+
+/* tabs: a row of buttons, the page under it */
+.tab-bar { display: flex; flex-direction: row; margin-bottom: 6dp; }
+.tab-button {
+	decorator: ninepatch(button-outer, button-inner);
+	padding: 4dp 10dp; margin-right: 4dp; color: #A0A0A0;
+	tab-index: auto; nav: auto;
+}
+.tab-button:hover { color: #FFFFFF; }
+.tab-button.selected { decorator: ninepatch(button-hover-outer, button-hover-inner); color: #FFFF55; }
+.tab-button:focus-visible { color: #FFFF55; }
+
+/* grids: cells across, onto the next line */
+.grid { display: flex; flex-direction: row; flex-wrap: wrap; }
+.grid > * { box-sizing: border-box; }
+
 /* scrolling: a thin bar, no arrows */
 scrollbarvertical { width: 6dp; margin-left: 2dp; }
 scrollbarvertical slidertrack { background-color: #10101880; }
