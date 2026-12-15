@@ -23,6 +23,7 @@ local screens = {}
 nhv.screens = screens
 
 local current = {} -- player name -> the formname on screen
+local shown_at = {} -- player name -> when it was shown (µs)
 local handlers = {} -- {names = set of formnames, fn = fn}, in order
 
 local function pname_of(player)
@@ -44,6 +45,7 @@ function core.show_formspec(pname, formname, fs)
 		end
 	else
 		current[pname] = formname
+		shown_at[pname] = core.get_us_time()
 	end
 	return raw_show(pname, formname, fs)
 end
@@ -180,12 +182,14 @@ end)
 -- or on a screen since closed, is dropped (as for formspecs above).
 
 local RCSS = core.get_modpath("nhv") .. DIR_DELIM .. "ui" .. DIR_DELIM .. "retro.rcss"
-local ui = {} -- player name -> {themed = bool, rev = n, open = {name -> rev}}
+-- player name -> {themed = bool, rev = n, open = {name -> rev}, modal =
+-- {name -> {rev = n, at = µs}} (those taking the mouse and keys)}
+local ui = {}
 
 local function ui_state(pname)
 	local st = ui[pname]
 	if not st then
-		st = {rev = 0, open = {}}
+		st = {rev = 0, open = {}, modal = {}}
 		ui[pname] = st
 	end
 	return st
@@ -260,6 +264,7 @@ function screens.ui_open(player, name, tree, opts)
 	end
 	st.rev = st.rev + 1
 	st.open[name] = st.rev
+	st.modal[name] = opts.capture ~= false and {rev = st.rev, at = core.get_us_time()} or nil
 	ops[#ops + 1] = {op = "open", screen = name, rev = st.rev, layer = opts.layer or "modal",
 		capture = opts.capture ~= false, keys = opts.keys, fade_in = opts.fade_in, tree = tree,
 		pause = opts.pause or nil, dismiss = opts.dismiss, close_keys = opts.close_keys,
@@ -290,6 +295,7 @@ function screens.ui_close(player, name, opts)
 	local st = pname and ui[pname]
 	if st and st.open[name] then
 		st.open[name] = nil
+		st.modal[name] = nil
 		ui_send(pname, {{op = "close", screen = name, fade_out = opts and opts.fade_out}})
 	end
 end
@@ -351,4 +357,118 @@ core.register_on_nhv_ui_event(function(player, json)
 		end
 	end
 	return true
+end)
+
+-- ---------------------------------------- what takes the game's place
+-- One answer to "is something up that the game waits behind?" (the menu
+-- revamp's stack): a formspec (one at a time) and the new layer's screens
+-- that take the mouse and keys (the newest on top), known here the moment
+-- Lua shows them; the engine's own menus (the pause menu, the inventory,
+-- Luanti's dialogs) and the chat prompt, as the engine says (/nhvmenu: its
+-- menu stack filled or emptied; /nhvchat). What Lua thinks is up when the
+-- engine's menus have been empty a second (closed under it: the pause menu
+-- takes a formspec's place without a word) is forgotten.
+--   screens.top(player)         the newest: a new-layer screen's name, else
+--       the formspec's; else "engine" (one of its own), "chat"; nil: none
+--   screens.any_modal(player)   a screen up, or one of the engine's menus
+--       (player nil: anyone's - there's one player)
+--   screens.chat_open()         the chat prompt (NetHack's command line)
+--   screens.set_chat(open)      (a line sent: it's gone)
+local engine_menu, chat = false, false
+local engine_closed_at = 0 -- (when its menus emptied, µs)
+
+local function ui_top(pname)
+	local st = ui[pname]
+	local best, rev
+	for name, m in pairs(st and st.modal or {}) do
+		if not rev or m.rev > rev then
+			best, rev = name, m.rev
+		end
+	end
+	return best
+end
+
+function screens.top(player)
+	local pname = pname_of(player)
+	local top = pname and (ui_top(pname) or current[pname])
+	if top then
+		return top
+	end
+	return engine_menu and "engine" or chat and "chat" or nil
+end
+
+function screens.any_modal(player)
+	if engine_menu then
+		return true
+	end
+	if player then
+		local pname = pname_of(player)
+		return pname ~= nil and (current[pname] ~= nil or (ui[pname] ~= nil and next(ui[pname].modal) ~= nil))
+	end
+	if next(current) then
+		return true
+	end
+	for _, st in pairs(ui) do
+		if next(st.modal) then
+			return true
+		end
+	end
+	return false
+end
+
+function screens.chat_open()
+	return chat
+end
+
+function screens.set_chat(open)
+	chat = open and true or false
+end
+
+core.register_chatcommand("nhvmenu", {
+	description = "(VoxHack) the engine's menus: open (one up) or close (none)",
+	func = function(pname, param)
+		engine_menu = param == "open"
+		if not engine_menu then
+			engine_closed_at = core.get_us_time()
+		end
+		if engine_menu and nhv.cutscene and nhv.cutscene.active and not nhv.cutscene.menus_ok then
+			screens.close(pname, "") -- (no inventory during a cutscene; the
+			-- ascension's questions once it lets them: cutscene.lua)
+		end
+		return true
+	end,
+})
+
+core.register_chatcommand("nhvchat", {
+	description = "(VoxHack) the chat prompt opened/closed",
+	func = function(_, param)
+		chat = param == "open"
+		return true
+	end,
+})
+
+-- (what's thought up but isn't: the engine's menus empty a second, and it
+-- shown more than a second ago - not one on its way, its menu not yet up)
+core.register_globalstep(function()
+	if engine_menu or engine_closed_at == 0 then
+		return
+	end
+	local now = core.get_us_time()
+	if now - engine_closed_at < 1e6 then
+		return
+	end
+	for pname, name in pairs(current) do
+		if now - (shown_at[pname] or 0) >= 1e6 then
+			core.log("action", ("[nhv] screens: %s isn't on screen any more (the engine's menus are empty): forgotten"):format(name))
+			current[pname] = nil
+		end
+	end
+	for pname, st in pairs(ui) do
+		for name, m in pairs(st.modal) do
+			if now - m.at >= 1e6 then
+				core.log("action", ("[nhv] screens: %s isn't taking the keys (the engine's menus are empty): closed"):format(name))
+				screens.ui_close(pname, name)
+			end
+		end
+	end
 end)

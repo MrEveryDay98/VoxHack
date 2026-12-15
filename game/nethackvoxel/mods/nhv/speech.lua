@@ -405,7 +405,7 @@ function speech.refresh()
 		table.remove(box, 1)
 	end
 	-- (not over the title, a menu or the console)
-	local covered = (nhv.title and nhv.title.open) or (nhv.ui and (nhv.ui.chat_open or nhv.ui.menu_open))
+	local covered = (nhv.title and nhv.title.open) or nhv.screens.chat_open() or nhv.screens.any_modal()
 		or (nhv.guide and nhv.guide.open)
 	draw_box(player, covered and {} or box)
 end

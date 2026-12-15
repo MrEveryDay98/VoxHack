@@ -187,7 +187,7 @@ end
 -- (the screen is clear for one: no menu, question or title screen up, and
 -- NetHack waiting for you)
 local function can_start()
-	return nh.ready() and not nhv.ui.open and not nhv.ui.menu_open and not nhv.ui.chat_open
+	return nh.ready() and not nhv.ui.open and not nhv.screens.any_modal() and not nhv.screens.chat_open()
 		and not (nhv.title and nhv.title.open) and not nhv.hud.big_map
 end
 

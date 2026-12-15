@@ -143,7 +143,7 @@ function clock.update(dtime, player)
 	-- prompts, menus and the command line: paused
 	local helpless = nh.helpless_wait()
 	local travel = nh.travel_wait() or (nhv.player and nhv.player.traveling ~= nil)
-	if not (nh.ready() or helpless or nh.travel_wait()) or nhv.ui.open or nhv.ui.chat_open or nhv.ui.menu_open then
+	if not (nh.ready() or helpless or nh.travel_wait()) or nhv.ui.open or nhv.screens.chat_open() or nhv.screens.any_modal() then
 		return 0
 	end
 	if nhv.cutscene and nhv.cutscene.active then

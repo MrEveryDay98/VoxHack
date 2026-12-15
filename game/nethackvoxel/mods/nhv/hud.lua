@@ -354,7 +354,7 @@ local function update_here(player, snap)
 		return
 	end
 	local h = snap and snap.hero
-	local covered = nhv.ui.menu_open or nhv.ui.chat_open or (nhv.title and nhv.title.open)
+	local covered = nhv.screens.any_modal() or nhv.screens.chat_open() or (nhv.title and nhv.title.open)
 		or hud.big_map
 	local lines = {}
 	-- (in the side bars: in their box, as many as fit, cut to its width)
@@ -465,7 +465,7 @@ local function update_messages(player)
 	local now = core.get_us_time() / 1e6
 	-- (while a prompt is up the messages stay: they're often what it's
 	-- about, e.g. the hint of what a scroll did when you're asked to name it)
-	if nhv.ui.open or nhv.ui.menu_open then
+	if nhv.ui.open or nhv.screens.any_modal() then
 		for _, m in ipairs(hud.messages) do
 			m.t = math.max(m.t, now - MSG_TTL + 2)
 		end
@@ -477,8 +477,8 @@ local function update_messages(player)
 	-- (above NetHack's questions only: not over other menus - the pause
 	-- menu, the inventory, Options -, the title screen or the guide; the
 	-- chat console shows the whole log meanwhile)
-	local covered = nhv.ui.chat_open or (nhv.guide and nhv.guide.open)
-		or (nhv.title and nhv.title.open) or (nhv.ui.menu_open and not nhv.ui.open)
+	local covered = nhv.screens.chat_open() or (nhv.guide and nhv.guide.open)
+		or (nhv.title and nhv.title.open) or (nhv.screens.any_modal() and not nhv.ui.open)
 	if not covered then
 		-- (with the side bars: wrapped to the view between them)
 		local g = nhv.sidebars and nhv.sidebars.geometry(player)
@@ -2293,7 +2293,7 @@ core.register_globalstep(function(dtime)
 		if inscr and age < 1 then
 			inscr.square = hero_square()
 		elseif inscr and (hero_square() ~= inscr.square or age > INSCR_TTL
-				or (nhv.title and nhv.title.open) or hud.big_map or nhv.ui.chat_open) then
+				or (nhv.title and nhv.title.open) or hud.big_map or nhv.screens.chat_open()) then
 			clear_inscription(player)
 		end
 	end

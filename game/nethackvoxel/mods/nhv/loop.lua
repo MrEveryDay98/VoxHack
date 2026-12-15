@@ -24,14 +24,15 @@ local function watchdog()
 		return
 	end
 	-- (a helpless turn isn't a pause: the clock answers it)
-	local paused = not (nh.ready() or nh.helpless_wait() or nh.travel_wait()) or ui.open or ui.chat_open
-		or ui.menu_open
+	local screens = nhv.screens
+	local paused = not (nh.ready() or nh.helpless_wait() or nh.travel_wait()) or ui.open
+		or screens.chat_open() or screens.any_modal()
 	if not paused then
 		paused_since, logged = nil, false
 		return
 	end
 	local now = core.get_us_time()
-	if ui.menu_open or ui.chat_open then
+	if screens.any_modal() or screens.chat_open() then
 		paused_since = nil -- (a menu or the command line is open: that's a real pause)
 		return
 	end
@@ -51,9 +52,9 @@ local function watchdog()
 	if secs > 5 and not logged then
 		logged = true
 		local r = nh.req or {}
-		core.log("warning", ("[nhv] watchdog: paused %.0fs: nethack=%s request=%s/%s %q ui.open=%s chat=%s menu=%s"):format(
+		core.log("warning", ("[nhv] watchdog: paused %.0fs: nethack=%s request=%s/%s %q ui.open=%s chat=%s screen=%s"):format(
 			secs, tostring(nh.state), tostring(r.kind), tostring(r.for_command), tostring(r.prompt),
-			tostring(ui.open), tostring(ui.chat_open), tostring(ui.menu_open)))
+			tostring(ui.open), tostring(screens.chat_open()), tostring(screens.top(nhv.player.get()))))
 	end
 end
 
@@ -62,8 +63,8 @@ core.register_globalstep(function(dtime)
 	local player = nhv.player.get()
 	local helpless = nh.helpless_wait()
 	local travel = nh.travel_wait()
-	if not player or not nh.snap or not (nh.ready() or helpless or travel) or nhv.ui.open or nhv.ui.chat_open
-			or nhv.ui.menu_open then
+	if not player or not nh.snap or not (nh.ready() or helpless or travel) or nhv.ui.open
+			or nhv.screens.chat_open() or nhv.screens.any_modal() then
 		return
 	end
 	if test_input and test_input ~= "" then

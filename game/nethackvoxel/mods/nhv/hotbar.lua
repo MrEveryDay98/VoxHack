@@ -750,7 +750,7 @@ core.register_globalstep(function()
 	end
 	-- (a question or menu came up: searching stops - letting go of the key
 	-- while it's up wouldn't be noticed)
-	if nhv.ui.open or nhv.ui.menu_open or nhv.ui.chat_open then
+	if nhv.ui.open or nhv.screens.any_modal() or nhv.screens.chat_open() then
 		nhv.clock.search_held = false
 		return
 	end
@@ -797,29 +797,7 @@ nhv.screens.on(COUNT_FORM, function(player, formname, fields)
 end)
 
 -- ---------------------------------------------------------------- command line
-nhv.ui.chat_open = false
-core.register_chatcommand("nhvchat", {
-	description = "(VoxHack) chat prompt opened/closed",
-	func = function(_, param)
-		nhv.ui.chat_open = param == "open"
-		return true
-	end,
-})
-
--- any menu on screen (the inventory, a NetHack question, a container...):
--- the game pauses (the VoxHack build of Luanti reports these)
-nhv.ui.menu_open = false
-core.register_chatcommand("nhvmenu", {
-	description = "(VoxHack) a menu opened/closed",
-	func = function(pname, param)
-		nhv.ui.menu_open = param == "open"
-		if param == "open" and nhv.cutscene and nhv.cutscene.active and not nhv.cutscene.menus_ok then
-			nhv.screens.close(pname, "") -- (no inventory during a cutscene; the
-			-- ascension's questions once it lets them: cutscene.lua)
-		end
-		return true
-	end,
-})
+-- (the chat prompt and the engine's menus - /nhvchat, /nhvmenu: screens.lua)
 
 -- "pray" / "#pray" -> extended command; anything else -> keys ("^D" = Ctrl+D)
 local function command_keys(text)
@@ -851,7 +829,7 @@ core.register_on_chat_message(function(_, message)
 	if message:sub(1, 1) == "/" then
 		return false -- chat commands (/nhvkey, ...) run as usual
 	end
-	nhv.ui.chat_open = false
+	nhv.screens.set_chat(false)
 	local keys = command_keys(message)
 	if keys then
 		if nh.ready() then

@@ -116,8 +116,8 @@ local function set_target(s)
 end
 
 local function can_act()
-	return nh.ready() and not nhv.clock.busy() and not nhv.ui.open and not nhv.ui.menu_open
-		and not nhv.ui.chat_open
+	return nh.ready() and not nhv.clock.busy() and not nhv.ui.open and not nhv.screens.any_modal()
+		and not nhv.screens.chat_open()
 end
 
 function jump.press()
@@ -130,7 +130,7 @@ function jump.update(player, held)
 		return
 	end
 	local h = nh.snap and nh.snap.hero
-	if not h or nhv.ui.open or nhv.ui.menu_open or nhv.ui.chat_open then
+	if not h or nhv.ui.open or nhv.screens.any_modal() or nhv.screens.chat_open() then
 		jump.cancel() -- (a question or a window came up: no jump)
 		return
 	end
