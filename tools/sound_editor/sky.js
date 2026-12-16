@@ -71,6 +71,7 @@ const Sky = (() => {
   const FRAG = `precision highp float;
 uniform sampler2D t0; uniform sampler2D t1;
 uniform vec4 l0; uniform vec4 l1; uniform vec4 tint0; uniform vec4 tint1;
+uniform vec4 oct[6]; // (generated clouds: each octave's scroll, 0..1024 cells - as the game's)
 uniform vec4 gen0; uniform vec4 gen1; uniform vec4 shade0; uniform vec4 shade1;
 uniform vec4 hz; uniform vec4 misc; uniform vec3 bg; uniform vec3 bgTop; uniform vec4 glow;
 uniform vec2 res; uniform float yaw; uniform float pitch; uniform float stars;
@@ -87,24 +88,24 @@ vec2 swirl(vec2 p) {
   float a = vortex.y + vortex.x * k;
   return vec2(cos(a) * p.x - sin(a) * p.y, sin(a) * p.x + cos(a) * p.y);
 }
-float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float hash(vec2 p) { p = mod(p, 1024.0); p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p) {
   vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f);
   return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
 }
-float fbm(vec2 p, float oct) {
+float fbm(vec2 p, float octaves, bool front) {
   float v = 0.0, amp = 0.5, total = 0.0;
   for (int k = 0; k < 6; k++) {
-    if (float(k) >= oct) break;
-    v += noise(p) * amp; total += amp; p = p * 2.03 + vec2(17.1, 9.7); amp *= 0.5;
+    if (float(k) >= octaves) break;
+    v += noise(p + (front ? oct[k].zw : oct[k].xy)) * amp; total += amp; p *= 2.03; amp *= 0.5;
   }
   return v / max(total, 0.001);
 }
-vec4 layer(sampler2D tex, vec2 p, vec4 L, vec4 tint, vec4 gen, vec4 shade) {
+vec4 layer(sampler2D tex, vec2 p, vec4 L, vec4 tint, vec4 gen, vec4 shade, bool front) {
   vec2 uv = p * L.z + L.xy;
   if (misc.x > 0.0) uv = (floor(uv * misc.x) + 0.5) / misc.x;
   if (gen.x > 0.5) {
-    float n = fbm(uv * 4.0, gen.w), edge = 1.0 - gen.y;
+    float n = fbm(uv * 4.0, gen.w, front), edge = 1.0 - gen.y;
     float a = smoothstep(edge, edge + max(gen.z, 0.01), n);
     vec3 col = mix(shade.rgb, tint.rgb, smoothstep(edge, edge + max(gen.z, 0.01) * 2.0 + 0.15, n));
     return vec4(col, a * L.w);
@@ -130,8 +131,8 @@ vec4 scene() {
   if (d.y < -0.02) return vec4(mix(bg, vec3(0.06), 0.85), 0.0); // (the ground: a = 0)
   if (d.y <= 0.0) return vec4(sky, 1.0);
   vec2 p = swirl(d.xz / d.y * 0.25);
-  vec4 back = layer(t0, p, l0, tint0, gen0, shade0);
-  vec4 front = layer(t1, p, l1, tint1, gen1, shade1);
+  vec4 back = layer(t0, p, l0, tint0, gen0, shade0, false);
+  vec4 front = layer(t1, p, l1, tint1, gen1, shade1, true);
   float a = back.a + front.a * (1.0 - back.a);
   vec3 col = (back.rgb * back.a * (1.0 - front.a) + front.rgb * front.a) / max(a, 0.001);
   float low = 1.0 - smoothstep(0.05, 0.45, d.y);
@@ -359,18 +360,29 @@ void main() {
     if (!s || !gl || !view.canvas.isConnected) return;
     const u = (n) => gl.getUniformLocation(view.prog, n);
     const t = performance.now() / 1000;
+    const oct = new Float32Array(24);
     s.layers.forEach((l, i) => {
       const gen = l.kind === "generated";
       gl.activeTexture(gl.TEXTURE0 + i);
       gl.bindTexture(gl.TEXTURE_2D, glTexture(gen ? "" : l.texture, !s.pixels));
       gl.uniform1i(u("t" + i), i);
-      const wrap = (v) => (gen ? v % 1000 : v - Math.floor(v));
-      gl.uniform4f(u("l" + i), wrap(t * l.speed[0]), wrap(t * l.speed[1]), l.scale, gen || l.texture ? l.opacity : 0);
+      // (the scroll: a picture repeats at 1; generated clouds' octaves each
+      // wrap by themselves, so it never jumps - as the game's, sky.cpp)
+      const off = [0, 1].map((a) => {
+        const v = t * l.speed[a];
+        if (!gen) return v - Math.floor(v);
+        const whole = s.pixels > 0 ? Math.floor(v * s.pixels) / s.pixels : v;
+        for (let k = 0, o = whole * 4; k < 6; k++, o = o * 2.03 + (a ? 9.7 : 17.1))
+          oct[k * 4 + i * 2 + a] = o - Math.floor(o / 1024) * 1024;
+        return v - whole;
+      });
+      gl.uniform4f(u("l" + i), off[0], off[1], l.scale, gen || l.texture ? l.opacity : 0);
       const c = rgb(l.tint), sh = rgb(l.shade);
       gl.uniform4f(u("tint" + i), c[0], c[1], c[2], l.see_through_black ? 1 : 0);
       gl.uniform4f(u("gen" + i), gen ? 1 : 0, l.coverage, l.softness, l.detail);
       gl.uniform4f(u("shade" + i), sh[0], sh[1], sh[2], 1);
     });
+    gl.uniform4fv(u("oct"), oct);
     const hc = rgb(s.horizon.color);
     gl.uniform4f(u("hz"), hc[0], hc[1], hc[2], s.horizon.fade);
     let bg = rgb(s.fog_color), top = bg, light = 1, stars = 0, glow = [1, 1, 1, 0];
