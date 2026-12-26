@@ -2,6 +2,12 @@
 
 Downloads: [GitHub releases](https://github.com/MrEveryDay98/VoxHack/releases) · [itch.io](https://mreveryday.itch.io/voxhack)
 
+## v0.22.1 (alpha) - 2026-12-25
+
+- **New menus, to try early:** `/nhvui on` shows NetHack's questions, item menus, the wiki and the death screen's question in the menus VoxHack is moving to, in a bevelled look (Retro) or a flat dark one (Modern). They open faster on long lists and never get bigger than the screen. A small status panel comes with them. Off unless you turn them on; `/nhvui off` goes back.
+- Fixed: a sky's clouds jumped to a different shape now and then (about every 83 minutes on the fastest skies). They scroll on for ever now.
+- Fixed: clicking a menu just as another one took its place could answer the new one.
+
 ## v0.22.0 (alpha) - 2026-12-14
 
 - **Clicking beside a question no longer cancels it.** NetHack's yes/no questions and their choices stay open until you pick an answer.
