@@ -2,6 +2,13 @@
 
 Downloads: [GitHub releases](https://github.com/MrEveryDay98/VoxHack/releases) · [itch.io](https://mreveryday.itch.io/voxhack)
 
+## v0.22.2 (alpha) - 2026-12-27
+
+- **VoxHack's icon is the floating eye** now, on its window, the taskbar, the program and the Play shortcut. If you made a shortcut before, run Create Play Shortcut.bat again.
+- **The Astral Plane's Dies Irae is a new recording**: St Matthew's Choir, live in 2006, shared by them for anyone to use.
+- **New thunder** for lightning, Mjollnir and storms, made from two freely shared recordings, with the timing the old sounds had.
+- The Steam version is on its way: the game can pass your achievements on to Steam there. This version has nothing of Steam's in it.
+
 ## v0.22.1 (alpha) - 2026-12-25
 
 - **New menus, to try early:** `/nhvui on` shows NetHack's questions, item menus, the wiki and the death screen's question in the menus VoxHack is moving to, in a bevelled look (Retro) or a flat dark one (Modern). They open faster on long lists and never get bigger than the screen. A small status panel comes with them. Off unless you turn them on; `/nhvui off` goes back.
