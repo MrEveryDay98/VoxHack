@@ -64,7 +64,7 @@ with the wording they asked for where they gave one.
 | `nhv_music_darkambient.ogg` | [Dark Cavern Ambient](https://opengameart.org/content/dark-cavern-ambient) | Paul Wortmann | CC0 | |
 | `nhv_music_happyadveture.ogg` | [Happy Adventure Loop](https://opengameart.org/content/happy-adventure-loop) | TinyWorlds | CC0 | |
 | `nhv_music_tocatafuga.ogg` | [Toccata and Fugue in D Minor](https://opengameart.org/content/toccata-and-fugue-in-d-minor) | J. S. Bach, performed by Mario4536 (submitted by bart) | CC BY 3.0 | **Attribution required**: "Toccata and Fugue in D Minor by Johann Sebastian Bach, performed by Mario4536". Converted to Ogg |
-| `nhv_music_diesirae.ogg` | Verdi, Requiem: II. Dies Irae - a recording saved from YouTube (via yt-to-mp3.net) | Verdi (composition); performers unknown | **Unknown** | **Needs checking**: the composition is public domain, but a recording usually isn't. Find a recording with a free licence (e.g. Musopen, public-domain recordings) or replace |
+| `nhv_music_diesirae.ogg` | Verdi, Requiem: the opening of II. Dies Irae, from [Verdi Requiem](https://archive.org/details/smce2006-07-11.Verdi) (`02DiesIrae.mpg`, its sound from 1.7 s, 85 s) | St Matthew's Choir, directed by Stephanie King; recorded live by smce (www.smce.org.uk), 2006 | CC0 | As the page says (checked 2026-12-27). Converted to Ogg. It replaced a recording of unknown origin |
 
 ## Before a Steam release
 
@@ -77,13 +77,9 @@ with the wording they asked for where they gave one.
    build has it beside a separate program, `voxhack_steam.exe`
    (`steam/helper`, MIT licence), which the game writes text lines to
    (`"steamworks"` in `steam/steam.json`; the free builds have neither).
-4. **Music of unknown origin.** The Dies Irae track was saved from YouTube:
-   find its licence or replace it (see **Music and sounds**) before the Steam
-   release. Verdi's music is in the public domain, a recording of it usually
-   isn't. There's one from Italy's state sound archive, CC BY-SA 4.0 on
-   Wikimedia Commons ("ICBSA Verdi - Messa da requiem parte 03, Dies
-   irae.ogg", Rome opera, before 1950), but it can still be protected in the
-   US. Keep proof of the other sources' licences (the pages linked above).
+4. **Proof of licences.** Every music track and sound effect has a known
+   licence now, but for the magic effect sounds (royalty-free, per the
+   author). Keep proof of them (the pages linked above).
 
 The source is published with each release (this repository, with its
 `external/nethack` and `external/luanti` submodules), as NetHack's licence
