@@ -15,7 +15,7 @@ guide.PAGES = {
 	{"NetHack", [[
 NetHack is a dungeon crawling roguelike.
 
-Actually, it is one of THE FIRST roguelikes, being literally a fork of rogue.
+Actually, it is one of THE FIRST roguelikes.
 
 Your goal is to delve into the Dungeons of Doom, retrieve the Amulet of Yendor for your God, and escape alive to achieve Demi-Godhood.
 
