@@ -13,13 +13,14 @@ local FORM = "nhv:guide"
 
 guide.PAGES = {
 	{"NetHack", [[
-NetHack is a single-player dungeon exploration game.
+NetHack is a dungeon crawling roguelike.
 
-You play an adventurer of a role, race and alignment of your choosing, sent by your god to recover the fabled Amulet of Yendor from deep within the dungeon, and to offer it to your god on the Astral Plane.
+Actually, it is one of THE FIRST roguelikes, being literally a fork of rogue.
 
-On the way down you will meet monsters, find weapons, armour, magic and gold, visit shops, temples and other special places, and learn what the many unidentified items do by trying them.
+Your goal is to delve into the Dungeons of Doom, retrieve the Amulet of Yendor for your God, and escape alive to achieve Demi-Godhood.
 
-Every game is different: the dungeon, its monsters and its treasures are made anew each time. Death is permanent: when your character dies, the game is over.]]},
+Death is permanent. The game is unfair, evil, unkind. You will likely never win.
+But if you do, you gain access to a special club. The Ascended.]]},
 	{"Moving", [[
 W A S D: walk
 Mouse: look around
