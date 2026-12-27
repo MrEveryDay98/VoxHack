@@ -71,12 +71,11 @@ with the wording they asked for where they gave one.
 1. **SAM.** Its code has no licence; it's included knowingly (see the
    table). Revisit before Steam, where a takedown would hurt more.
 2. **The name.** NetHack's licence covers the code, not the name. The game
-   says "based on NetHack" in its description; ask the NetHack DevTeam if
-   unsure.
+   says "based on NetHack" and that it isn't an official NetHack release.
 3. **Steamworks.** Valve says its SDK is problematic with copyleft licences,
    and NetHack's is one: the Steam build leaves `steam_api64.dll` out
    (`"steamworks": false` in `steam/steam.json`), and with it Steam
-   achievements and rich presence, unless the NetHack DevTeam agrees to it.
+   achievements and rich presence.
 4. **Music and sounds of unknown origin.** The Dies Irae track and the
    thunder sounds were saved from YouTube: find their licences or replace
    them (see **Music and sounds**) before selling the game. Found so far

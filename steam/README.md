@@ -24,12 +24,13 @@ is in [STORE_PAGE.md](STORE_PAGE.md). Valve's rules below were read on
 - **No Steam achievements for now.** Valve: copyleft licences (it names the
   GPL) are "problematic" with its Steamworks SDK, and an application with
   third-party open-source code that's incompatible with it must not be
-  distributed on Steam. NetHack's licence is copyleft, and only its copyright
-  holders could make an exception. So `"steamworks"` in
+  distributed on Steam. NetHack's licence is copyleft. So `"steamworks"` in
   [steam.json](steam.json) is `false`: the build has no `steam_api64.dll`.
   Steam doesn't need it: installing, updates, Steam Cloud, the overlay and
-  playtime work without. The game's own achievements stay. To have them on
-  Steam, get the NetHack DevTeam's yes in writing first, then set it to `true`.
+  playtime work without. The game's own achievements stay. `true` ships
+  the DLL inside the game, at your own risk. Also, a new game may have only
+  **100** achievements on Steam until it sells enough, and VoxHack has 159:
+  choose which first.
 - **SAM, the voice.** Its code has no licence (CREDITS.md). The risk was
   accepted for the free release; selling it is a bigger one, and on Steam you
   warrant that you have the rights to everything in the game.
@@ -37,7 +38,8 @@ is in [STORE_PAGE.md](STORE_PAGE.md). Valve's rules below were read on
   Astral Plane and the three thunder sounds. Replace them before selling.
 - **The name "NetHack".** The licence covers the code, not the name. The
   store page says "based on NetHack" and "not an official NetHack release".
-  Tell the NetHack DevTeam before launch (and ask about the SDK then).
+  (Telling the NetHack DevTeam would be a courtesy, not something the licence
+  asks: decided against, 2026-12-27.)
 - **Keep proof of your music and sound licences** (the royalty-free and
   CC0 sources in CREDITS.md). Valve can ask for it.
 
@@ -78,6 +80,7 @@ Without it, uninstalling deletes the save (it's inside the install folder):
 |---|---|---|---|
 | `GameInstall` | `engine/worlds/nethack` | `*` | yes |
 | `GameInstall` | `engine` | `minetest.conf` | no |
+| `WinAppDataRoaming` | `NetHackVoxel` | `achievements.json` | no |
 
 Byte quota: 200 MB, number of files: 2000.
 
