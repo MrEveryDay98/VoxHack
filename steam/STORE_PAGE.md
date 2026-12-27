@@ -78,7 +78,7 @@ Bug reports and ideas through the Steam discussions and GitHub; updates often, w
 
 ## Tags (Steam lets you pick up to 20)
 
-Roguelike, Traditional Roguelike, Dungeon Crawler, RPG, First-Person, Voxel, Pixel Graphics, Fantasy, Singleplayer, Retro, Difficult, Permadeath, Procedural Generation, Early Access, Free to Play, Indie, Exploration, Old School, Classic, Turn-Based Combat, Magic
+Roguelike, Traditional Roguelike, Dungeon Crawler, RPG, First-Person, Voxel, Pixel Graphics, Fantasy, Singleplayer, Retro, Difficult, Permadeath, Procedural Generation, Early Access, Free to Play, Indie, Exploration, Old School, Classic, Turn-Based Combat
 
 ## Content survey notes
 
