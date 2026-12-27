@@ -30,7 +30,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 MODS = os.path.join(ROOT, 'game', 'nethackvoxel', 'mods')
 OUT = os.path.join(ROOT, 'dist', 'steam', 'achievements')
 CHOSEN = os.path.join(ROOT, 'steam', 'achievements.txt')
-# (Steam's limit until the game has sold enough: raise it then)
+# (Steam's limit until the game reaches its threshold: raise it then)
 LIMIT = 100
 LUAJIT = r'C:\msys64\clang64\bin\luajit.exe'
 SIZE, SPRITE = 256, 192

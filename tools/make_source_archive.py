@@ -3,8 +3,8 @@ current commit, with its submodules (the modified NetHack and Luanti,
 external/nethack and external/luanti) at theirs.
 
 NetHack's licence (dat/license, paragraph 3) lets a non-commercial release
-point to where its source can be had, but a commercial one - VoxHack sold
-on Steam - must come with the complete source: make_steam.py puts this zip
+point to where its source can be had, but a commercial one must come with
+the complete source. VoxHack is free on Steam too, but this leaves no doubt: make_steam.py puts this zip
 in the Steam build (source/). Made with `git archive`, so it holds exactly
 what's committed; uncommitted changes are warned about (they'd be in the
 game but not in the source).

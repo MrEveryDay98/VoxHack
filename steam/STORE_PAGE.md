@@ -8,9 +8,9 @@ Paste these into Steamworks > Store Admin. Edit freely; it's your voice.
 |---|---|
 | Name | VoxHack |
 | Developer / Publisher | (your name or studio name) |
-| Genres | RPG, Adventure, Indie |
-| Release | A normal release, not Early Access (README.md, section 0) |
-| Price | US$4.99 |
+| Genres | RPG, Adventure, Indie, Free To Play, Early Access |
+| Release | Early Access |
+| Price | Free ("This is a free product" when creating the app) |
 | Website (Basic Info) | https://mreveryday98.github.io/VoxHack/ (the free download and GitHub are there: no link may be in the texts below) |
 | Languages | English (interface, full audio: no; subtitles: n/a) |
 | Platform | Windows 64-bit |
@@ -41,9 +41,29 @@ NetHack 3.7, the classic roguelike, in first person. Walk the Mazes of Menace in
 
 **Still growing.** The whole of NetHack is here to play today, from the first level to the Astral Plane. VoxHack itself is still being worked on and updated often: some special levels are built by hand and the rest from NetHack's own maps, and there are rough edges.
 
-**Free software.** VoxHack is open source under the NetHack General Public License, and its complete source code comes with the game. Buying it here supports the work.
+**Free software.** VoxHack is open source under the NetHack General Public License: free to play, copy, change and share. Its complete source code comes with the game.
 
 *VoxHack is based on NetHack by the NetHack DevTeam and runs on the Luanti engine. It is not an official NetHack release.*
+
+## Early Access questions
+
+**Why Early Access?**
+NetHack is enormous, and every part of it needs to work in first person: hundreds of monsters, items and special levels, each built in 3D. Players finding what feels wrong (a level that doesn't fit, an action that's awkward from behind a crosshair) shapes it more than anything I could test alone.
+
+**Approximately how long will this game be in Early Access?**
+About a year (estimate).
+
+**How is the full version planned to differ from the Early Access version?**
+Plans, not promises: every special level built by hand, more monster models and animations, controller support, more sound and voice, polish everywhere, and whatever players ask for most.
+
+**What is the current state of the Early Access version?**
+NetHack 3.7 runs the whole game, so every role, race, monster and item is there, from the first level to the Astral Plane. Many special levels are hand-built; the rest are built from NetHack's own maps. Not every part has been played through in 3D yet: expect rough edges.
+
+**Will the game be priced differently during and after Early Access?**
+No. VoxHack is free, in Early Access and after it.
+
+**How are you planning on involving the Community in your development process?**
+Bug reports and ideas through the Steam discussions and GitHub; updates often, with notes on what changed. The source is open, so anyone can look at how it works.
 
 ## System requirements
 
@@ -58,7 +78,7 @@ NetHack 3.7, the classic roguelike, in first person. Walk the Mazes of Menace in
 
 ## Tags (Steam lets you pick up to 20)
 
-Roguelike, Traditional Roguelike, Dungeon Crawler, RPG, First-Person, Voxel, Pixel Graphics, Fantasy, Singleplayer, Retro, Difficult, Permadeath, Procedural Generation, Indie, Exploration, Old School, Classic, Turn-Based Combat, Magic
+Roguelike, Traditional Roguelike, Dungeon Crawler, RPG, First-Person, Voxel, Pixel Graphics, Fantasy, Singleplayer, Retro, Difficult, Permadeath, Procedural Generation, Early Access, Free to Play, Indie, Exploration, Old School, Classic, Turn-Based Combat, Magic
 
 ## Content survey notes
 

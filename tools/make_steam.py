@@ -10,7 +10,7 @@ The content is the release (make_release.py) laid out for Steam:
     Launchers/                  Reset NetHack Save, Level Atlas
     licenses/, CREDITS.txt, README.txt
     source/                     the complete source (make_source_archive.py):
-                                a paid release must come with it - NetHack's
+                                a commercial release must come with it - NetHack's
                                 licence, paragraph 3a
 
 Steam starts engine\\bin\\luanti.exe itself (steam/README.md: the launch
@@ -184,8 +184,8 @@ def main():
 		os.makedirs(folder)
 		for f in (src, HELPER, os.path.join(ROOT, "steam", "helper", "LICENSE.txt")):
 			shutil.copy2(f, folder)
-	# (the complete source with it: sold, NetHack's licence wants it there,
-	# not only a link to it)
+	# (the complete source with it: NetHack's licence wants it there in a
+	# commercial release, not only a link to it)
 	make_source_archive.main(os.path.join(CONTENT, "source", "VoxHack-source.zip"))
 
 	os.makedirs(SCRIPTS)

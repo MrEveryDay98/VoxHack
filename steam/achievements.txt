@@ -1,5 +1,5 @@
-# VoxHack's achievements on Steam, by id: at most 100 until the game has sold
-# enough for Steam to allow more (VoxHack has 159; the rest are in the game
+# VoxHack's achievements on Steam, by id: at most 100 until the game reaches
+# Valve's threshold for more (VoxHack has 159; the rest are in the game
 # only). To swap one, put a # before its line and take one away from another's.
 # Read by tools/make_steam_achievements.py.
 

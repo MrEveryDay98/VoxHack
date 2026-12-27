@@ -4,18 +4,17 @@ What's ready, what only you can do, and in which order. The store page text
 is in [STORE_PAGE.md](STORE_PAGE.md). Valve's rules below were read on
 2026-12-27 from partner.steamgames.com/doc.
 
-**The plan:** US$4.99 on Steam; the same game stays free on GitHub.
+**The plan:** free on Steam, in Early Access; also free on GitHub and itch.io.
 
 ## 0. Decide first (blockers)
 
-- **Not Early Access.** Valve: "The Early Access price of your game should be
-  no higher than that offered on any other service or website." Free on
-  GitHub and itch.io, a paid Early Access release would break that. The rule
-  is in the Early Access rules only (none like it is in the pricing pages),
-  so VoxHack goes out as a normal release, and the store page says plainly
-  that it's still being worked on. (Read the Steam Distribution Agreement for
-  a price clause when you sign it: it isn't public.) A released game can't go
-  back to Early Access.
+- **Free, so it must be created free:** tick "This is a free product" when
+  you create the app. No price to set, nothing sold in it.
+- **Early Access is allowed.** Valve's rule is that it may cost no more on
+  Steam than anywhere else, which free doesn't. It asks for a gameplay
+  trailer at the least, and no promises about what will come. (It can be
+  released as a normal game instead; once it has been, there's no going back
+  to Early Access.)
 - **No link in the store text.** Valve allows no links to other websites in
   the descriptions or pictures, not even an address written out. The project's
   site goes in the **website field** (Store Page Editor > Basic Info):
@@ -31,15 +30,16 @@ is in [STORE_PAGE.md](STORE_PAGE.md). Valve's rules below were read on
   nothing about programs shipped together). `"steamworks": false` in
   [steam.json](steam.json) leaves both out; everything else on Steam works
   without them.
-- **100 achievements at most** on Steam until the game sells enough; VoxHack
-  has 159. [achievements.txt](achievements.txt) is the chosen 100: edit it
+- **100 achievements at most** on Steam at first (until the game reaches Valve's
+  threshold for "Profile Features"); VoxHack has 159. [achievements.txt](achievements.txt) is the chosen 100: edit it
   before setting them up. The others stay in the game, and once Steam allows
   more, players get those they've already earned.
 - **SAM, the voice.** Its code has no licence (CREDITS.md). The risk was
-  accepted for the free release; selling it is a bigger one, and on Steam you
-  warrant that you have the rights to everything in the game.
+  accepted for the free releases; on Steam, free or not, you also warrant that
+  you have the rights to everything in the game.
 - **Two recordings with no known licence** (CREDITS.md): the Dies Irae on the
-  Astral Plane and the three thunder sounds. Replace them before selling.
+  Astral Plane and the three thunder sounds. Replace them before Steam: free or not,
+  Valve wants you to have the rights to what you publish.
 - **The name "NetHack".** The licence covers the code, not the name. The
   store page says "based on NetHack" and "not an official NetHack release".
   (Telling the NetHack DevTeam would be a courtesy, not something the licence
@@ -47,17 +47,16 @@ is in [STORE_PAGE.md](STORE_PAGE.md). Valve's rules below were read on
 - **Keep proof of your music and sound licences** (the royalty-free and
   CC0 sources in CREDITS.md). Valve can ask for it.
 
-Selling it is allowed: NetHack's licence lets you charge for handing over a
-copy, but whoever buys it may share it on freely, and the complete source has
-to come with it (it does: `source/` in the build).
+The build comes with its complete source (`source/`), so NetHack's licence is
+met whether or not Steam counts as commercial.
 
 ## 1. Steamworks account (you; once)
 
 1. Sign up at https://partner.steamgames.com/ (Steam Direct).
 2. Fill in the company or personal info, the **tax interview** and **bank
    details**, and verify your identity.
-3. Pay the **Steam Direct fee** (US$100 per game; paid back once the game
-   makes US$1,000).
+3. Pay the **Steam Direct fee** (US$100 per game; paid back only once a
+   game makes US$1,000, so not for a free one).
 4. New developers wait **21 days** after paying before they can release.
    Use the time for the store page and builds.
 
@@ -136,9 +135,9 @@ presence, and makes
 `dist/steam/rich_presence.vdf`, to set up in Steamworks (section 2b).
 
 The build also holds the game's complete source, `source/VoxHack-source.zip`
-(this repository and its NetHack and Luanti submodules, as committed): sold,
-NetHack's licence requires the source to come with the game, not just a
-link to it. Commit everything before building, or the zip won't match. The
+(this repository and its NetHack and Luanti submodules, as committed), so
+NetHack's licence is met with no doubt about it: a commercial release must come
+with the source, not just a link to it. Commit everything before building, or the zip won't match. The
 NetHack and Luanti files changed for VoxHack say so there, with the dates, as
 both licences ask (`VOXHACK-CHANGES.txt` lists them).
 
@@ -151,8 +150,9 @@ Then in Steamworks > SteamPipe > Builds, set the new build live on the
 
 - Store page: descriptions, tags, system requirements, content survey, and
   the **AI section** (what players see or hear that AI made; a draft answer is
-  in STORE_PAGE.md - check it, the statement is yours).
-- **Price:** US$4.99, with Steam's suggested prices for other currencies.
+  in STORE_PAGE.md - check it, the statement is yours), and the **Early Access
+  questions**.
+- **Price:** none (a free product).
 - Art, in `dist/steam-art` (only the game's art and name on capsules: no
   quotes, awards or prices):
 
@@ -169,7 +169,7 @@ Then in Steamworks > SteamPipe > Builds, set the new build live on the
 | App icon | 184 x 184 JPG | `community_icon_184x184.jpg` | ready |
 | Shortcut icon | 256 x 256 PNG | `shortcut_icon_256x256.png` | ready |
 | Screenshots (at least 5) | 1920 x 1080 | `screenshots/` | the right size, but **retake them**: old versions, and test characters show in some |
-| Trailer | 1080p mp4 | - | **to make** |
+| Trailer (Early Access needs one, of the game being played) | 1080p mp4 | - | **to make** |
 
 - Submit the store page for review at least 7 business days before you want it
   up (a review takes 1 to 5 days), then mark it **Coming Soon**: it must be

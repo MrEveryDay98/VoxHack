@@ -79,7 +79,7 @@ with the wording they asked for where they gave one.
    (`"steamworks"` in `steam/steam.json`; the free builds have neither).
 4. **Music and sounds of unknown origin.** The Dies Irae track and the
    thunder sounds were saved from YouTube: find their licences or replace
-   them (see **Music and sounds**) before selling the game. Found so far
+   them (see **Music and sounds**) before the Steam release. Found so far
    (2026-12-27): thunder under CC0 (https://freesound.org/s/253953/ by
    Yoyodaman234, https://freesound.org/s/243614/ by foad); the Dies Irae from
    Italy's state sound archive, CC BY-SA 4.0 on Wikimedia Commons ("ICBSA
