@@ -93,10 +93,10 @@ Valve asks about AI-made content that ships with the game and that players see
 or hear (artwork, sound, text, translations), not about AI tools for writing
 code.
 
-- **Pre-generated: yes.** "Some of the game's artwork (menu graphics, and wall and effect textures made by scripts) and some of its text (help, menus and notes) were made with the help of an AI assistant (Claude). The monster, item and map tiles come from NetHack's own tile set, with edits by the author. Music and sound effects are not AI-made."
+- **Pre-generated**, short and exact, so nobody takes the whole game for AI-made: "VoxHack's monsters and items are NetHack's own pixel art, edited and added to by hand. No AI image, music or voice generator was used. An AI assistant helped with the programming, including scripts that draw simple menu shapes and basic textures, and with some of the in-game text."
 - **Live-generated: no.** The voices are a 1982 speech synthesizer and recorded letter sounds: no AI runs in the game.
 
-Check before you send it: that no music or sound you added yourself was made with AI, and whether the store text and pictures should be named too.
+Check before you send it: that no picture, music or sound you added yourself came from an AI generator.
 
 ## Legal line (store page footer / EULA not needed)
 
