@@ -34,7 +34,7 @@ licence. The licence texts are in the release's `licenses` folder
 | Music (`nhv_music_*.ogg`) | OpenGameArt and others: one row each under **Music and sounds** below | CC0, CC BY 3.0, or unknown (see below) | See below |
 | Footsteps (`268758__deleted_user_5093904__footsteps.ogg`) | "Footsteps" by deleted_user_5093904, Freesound 268758 (https://freesound.org/people/deleted_user_5093904/sounds/268758/), converted to Ogg | CC BY 3.0 | OK: credited here (attribution required) |
 | Magic effect sounds (`nhv_sound_magiceffect`) | Royalty-free source (per the author; not in the download history) | Free redistribution (per the author) | Keep proof of the source |
-| Thunder (`thunders_sfx_01.ogg` to `_03.ogg`) | "Castle Thunders SFX", saved from YouTube (via yt-to-mp3.net); original source unknown | **Unknown** | **Needs checking**: find the original and its licence, or replace |
+| Thunder (`thunders_sfx_01.ogg` to `_03.ogg`) | Made from "Thunderstorm lightning strike" by foad (https://freesound.org/s/243614/) and "Thunder 1" by Yoyodaman234 (https://freesound.org/s/253953/), cut and shaped | CC0 | OK (they replaced sounds of unknown origin, 2026-12-27) |
 | NetHackWiki pages (the in-game viewer, F2) | Fetched live from nethackwiki.com and cached on the player's computer; not bundled | CC BY-SA 3.0 (credited on every page) | OK |
 | Animalese, the voice a player may choose over SAM: its letters (`mods/nhv_sounds/animalese/animalese.wav`, unchanged) | From animalese.js by Josh Simmons (github.com/Acedio/animalese.js) | CC BY 4.0 | OK: credited here; the licence ships next to it (`animalese-LICENSE.md`) and in `licenses` |
 | Animalese's way of speaking (the engine's `sound/sam_voice.cpp`), done again from animalese.js | animalese.js, Copyright © 2014 Josh Simmons | MIT | OK (the notice ships in `animalese-LICENSE.md`) |
@@ -77,15 +77,13 @@ with the wording they asked for where they gave one.
    build has it beside a separate program, `voxhack_steam.exe`
    (`steam/helper`, MIT licence), which the game writes text lines to
    (`"steamworks"` in `steam/steam.json`; the free builds have neither).
-4. **Music and sounds of unknown origin.** The Dies Irae track and the
-   thunder sounds were saved from YouTube: find their licences or replace
-   them (see **Music and sounds**) before the Steam release. Found so far
-   (2026-12-27): thunder under CC0 (https://freesound.org/s/253953/ by
-   Yoyodaman234, https://freesound.org/s/243614/ by foad); the Dies Irae from
-   Italy's state sound archive, CC BY-SA 4.0 on Wikimedia Commons ("ICBSA
-   Verdi - Messa da requiem parte 03, Dies irae.ogg", Rome opera, before
-   1950), but a recording that old can still be protected in the US. Keep proof of the other sources' licences
-   (the pages linked above).
+4. **Music of unknown origin.** The Dies Irae track was saved from YouTube:
+   find its licence or replace it (see **Music and sounds**) before the Steam
+   release. Verdi's music is in the public domain, a recording of it usually
+   isn't. There's one from Italy's state sound archive, CC BY-SA 4.0 on
+   Wikimedia Commons ("ICBSA Verdi - Messa da requiem parte 03, Dies
+   irae.ogg", Rome opera, before 1950), but it can still be protected in the
+   US. Keep proof of the other sources' licences (the pages linked above).
 
 The source is published with each release (this repository, with its
 `external/nethack` and `external/luanti` submodules), as NetHack's licence

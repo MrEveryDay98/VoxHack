@@ -36,10 +36,11 @@ is in [STORE_PAGE.md](STORE_PAGE.md). Valve's rules below were read on
   more, players get those they've already earned.
 - **SAM, the voice.** Its code has no licence (CREDITS.md). The risk was
   accepted for the free releases; on Steam, free or not, you also warrant that
-  you have the rights to everything in the game.
-- **Two recordings with no known licence** (CREDITS.md): the Dies Irae on the
-  Astral Plane and the three thunder sounds. Replace them before Steam: free or not,
-  Valve wants you to have the rights to what you publish.
+  you have the rights to everything in the game. Accepted for Steam too
+  (2026-12-27).
+- **One recording with no known licence** (CREDITS.md): the Dies Irae on the
+  Astral Plane. Replace it before Steam: free or not, Valve wants you to have
+  the rights to what you publish.
 - **The name "NetHack".** The licence covers the code, not the name. The
   store page says "based on NetHack" and "not an official NetHack release".
   (Telling the NetHack DevTeam would be a courtesy, not something the licence
