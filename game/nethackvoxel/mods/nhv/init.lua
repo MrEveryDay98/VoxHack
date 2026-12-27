@@ -3,10 +3,20 @@ nhv = {}
 
 local path = core.get_modpath("nhv") .. DIR_DELIM
 
+-- The editors' own files aren't in every build (the Steam one leaves them
+-- out: tools/make_steam.py); without them a world can't be an editor.
+do
+	local f = io.open(path .. "editor.lua", "r")
+	nhv.HAS_EDITORS = f ~= nil
+	if f then
+		f:close()
+	end
+end
+
 -- A world with a file named "nhv_editor" in it is the prefab editor.
 do
 	local f = io.open(core.get_worldpath() .. DIR_DELIM .. "nhv_editor", "r")
-	nhv.EDITOR = f ~= nil
+	nhv.EDITOR = nhv.HAS_EDITORS and f ~= nil
 	if f then
 		f:close()
 	end
@@ -24,7 +34,7 @@ end
 -- opening's forest (tools/make_intro_world.py).
 do
 	local f = io.open(core.get_worldpath() .. DIR_DELIM .. "nhv_intro", "r")
-	nhv.INTRO_EDITOR = f ~= nil
+	nhv.INTRO_EDITOR = nhv.HAS_EDITORS and f ~= nil
 	if f then
 		f:close()
 	end

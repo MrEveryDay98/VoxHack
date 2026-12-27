@@ -131,6 +131,8 @@ This makes `dist/steam/content` (the game as a Steam install holds it) and
 `dist/steam/scripts` (the SteamPipe scripts, with the ids from steam.json).
 It differs from the zip release:
 - no shortcut maker and no Play launcher (Steam starts the game);
+- no editors (prefabs, monsters, the opening) and no `/scale`: their files are
+  left out. The Level Atlas, which only shows levels, is in;
 - the game's default settings are in `engine\nhv_defaults.conf`, not
   `minetest.conf`: that file is the player's own settings, and Steam would
   put a shipped one back on every "Verify integrity of game files". (This

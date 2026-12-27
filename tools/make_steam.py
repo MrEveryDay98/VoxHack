@@ -65,6 +65,11 @@ pause
 NOT_ON_STEAM = ["Create Play Shortcut.bat", os.path.join("Launchers", "Play VoxHack.bat"),
 	os.path.join("Launchers", "make_shortcut.ps1"), os.path.join("engine", "minetest.conf")]
 
+# (the prefab, monster and opening editors: the game runs without them -
+# init.lua's HAS_EDITORS. Their code stays in source/, which is everything)
+EDITORS = [os.path.join("engine", "games", "nethackvoxel", "mods", "nhv", f) for f in (
+	"editor.lua", "editor_draw.lua", "editor_tools.lua", "intro_editor.lua", "monsteredit.lua", "palette.lua")]
+
 # (Steam updates the game itself: no "a newer version is on GitHub")
 STEAM_CONF = rel.CONF + "nhv_update_check = false\n"
 
@@ -164,6 +169,8 @@ def main():
 		p = os.path.join(CONTENT, p)
 		if os.path.exists(p):
 			os.remove(p)
+	for p in EDITORS:
+		os.remove(os.path.join(CONTENT, p)) # (one renamed: stop here, don't ship it)
 	rel.write(os.path.join(CONTENT, "engine", "nhv_defaults.conf"), STEAM_CONF, crlf=False)
 	rel.write(os.path.join(CONTENT, "README.txt"), README)
 	# (Steamworks: the helper program and Valve's API, in a folder of their

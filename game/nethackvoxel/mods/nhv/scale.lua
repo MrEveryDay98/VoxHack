@@ -144,6 +144,10 @@ function scale.feature_height(cmap)
 end
 
 -- ---------------------------------------------------------------- command
+-- (changes and saves the game's own sizes: with the editors only)
+if not nhv.HAS_EDITORS then
+	return scale
+end
 core.register_chatcommand("scale", {
 	params = "[<factor> <monster name>]",
 	description = "Set the size of a kind of monster (1 = default)",

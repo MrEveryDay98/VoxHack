@@ -1,7 +1,7 @@
 {
-	"_comment": "VoxHack's Steam ids, from the Steamworks partner site (App Admin > SteamPipe > Depots). Placeholders until the app exists.",
-	"app_id": "0000000",
-	"depot_id": "0000001",
+	"_comment": "VoxHack's Steam ids, from the Steamworks partner site (App Admin > SteamPipe > Depots).",
+	"app_id": "5995700",
+	"depot_id": "5995701",
 	"_steamworks": "true: ship the Steam helper (steam/helper) with Valve's steam_api64.dll: Steam achievements, rich presence",
 	"steamworks": true,
 	"_sdk": "The Steamworks SDK's sdk folder: its steam_api64.dll is shipped with the game, its steamcmd uploads",
