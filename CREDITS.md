@@ -89,7 +89,7 @@ with the wording they asked for where they gave one.
 
 The source is published with each release (this repository, with its
 `external/nethack` and `external/luanti` submodules), as NetHack's licence
-requires. A paid release (Steam) must also come with the complete source
+requires. A commercial release must also come with the complete source
 itself (the licence's paragraph 3a: pointing to it is only allowed for
 non-commercial releases): the Steam build has it in `source/`
 (`tools/make_source_archive.py`).
