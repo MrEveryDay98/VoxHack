@@ -73,13 +73,18 @@ with the wording they asked for where they gave one.
 2. **The name.** NetHack's licence covers the code, not the name. The game
    says "based on NetHack" in its description; ask the NetHack DevTeam if
    unsure.
-3. **Steamworks.** The Steam build now ships Valve's `steam_api64.dll`
-   (from the Steamworks SDK) and loads it at runtime (`nhv_steam`: not
-   linked in, and absent from the zip and itch builds). Check that this is
-   compatible with NetHack's licence and the LGPL before shipping it.
+3. **Steamworks.** Valve says its SDK is problematic with copyleft licences,
+   and NetHack's is one: the Steam build leaves `steam_api64.dll` out
+   (`"steamworks": false` in `steam/steam.json`), and with it Steam
+   achievements and rich presence, unless the NetHack DevTeam agrees to it.
 4. **Music and sounds of unknown origin.** The Dies Irae track and the
    thunder sounds were saved from YouTube: find their licences or replace
-   them (see **Music and sounds**). Keep proof of the other sources' licences
+   them (see **Music and sounds**) before selling the game. Found so far
+   (2026-12-27): thunder under CC0 (https://freesound.org/s/253953/ by
+   Yoyodaman234, https://freesound.org/s/243614/ by foad); the Dies Irae from
+   Italy's state sound archive, CC BY-SA 4.0 on Wikimedia Commons ("ICBSA
+   Verdi - Messa da requiem parte 03, Dies irae.ogg", Rome opera, before
+   1950), but a recording that old can still be protected in the US. Keep proof of the other sources' licences
    (the pages linked above).
 
 The source is published with each release (this repository, with its

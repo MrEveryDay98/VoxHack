@@ -14,13 +14,16 @@ The content is the release (make_release.py) laid out for Steam:
                                 licence, paragraph 3a
 
 Steam starts engine\\bin\\luanti.exe itself (steam/README.md: the launch
-option), so there's no shortcut maker and no Play launcher. The Steamworks
-API's steam_api64.dll goes next to it (from the SDK: steam/steam.json's
-"sdk"), so the game unlocks Steam achievements and shows rich presence
-(nhv_steam: the zip and itch builds have no DLL and do neither).
+option), so there's no shortcut maker and no Play launcher. Also made:
+dist/steam/upload.bat.
 
-Also made: dist/steam/achievements (make_steam_achievements.py: the list
-and icons to set up in Steamworks) and dist/steam/upload.bat.
+With "steamworks": true in steam/steam.json, the Steamworks API's
+steam_api64.dll goes next to it (from the SDK: "sdk" there), so the game
+unlocks Steam achievements and shows rich presence (nhv_steam: without the
+DLL, as in the zip and itch builds, it does neither), and
+dist/steam/achievements is made (make_steam_achievements.py: the list and
+icons to set up in Steamworks). It's false: Valve says its SDK and copyleft
+code such as NetHack's don't go together (steam/README.md, section 0).
 
 The app and depot ids are in steam/steam.json (from the Steamworks partner
 site). Uploading needs your Steam partner login, so you run it yourself -
@@ -59,6 +62,9 @@ pause
 NOT_ON_STEAM = ["Create Play Shortcut.bat", os.path.join("Launchers", "Play VoxHack.bat"),
 	os.path.join("Launchers", "make_shortcut.ps1"), os.path.join("engine", "minetest.conf")]
 
+# (Steam updates the game itself: no "a newer version is on GitHub")
+STEAM_CONF = rel.CONF + "nhv_update_check = false\n"
+
 README = """VoxHack
 =======
 
@@ -86,9 +92,11 @@ levels, /atlas <number> goes to one, /atlas ceilings takes the ceilings off.
 
 Source code and licences
 ------------------------
-VoxHack is based on NetHack and is not an official NetHack release. Its full
-source, with the modified NetHack and Luanti, is at
-https://github.com/MrEveryDay98/VoxHack (each version is tagged there).
+VoxHack is based on NetHack and is not an official NetHack release. It is
+free software: you may copy, change and share it under the NetHack General
+Public License (licenses folder). Its complete source, with the modified
+NetHack and Luanti, is in the source folder. The project's home, where it can
+also be downloaded free, is https://github.com/MrEveryDay98/VoxHack
 CREDITS.txt lists what the game is made of and under which licence; the
 licenses folder has the licence texts.
 """
@@ -153,14 +161,19 @@ def main():
 		p = os.path.join(CONTENT, p)
 		if os.path.exists(p):
 			os.remove(p)
-	rel.write(os.path.join(CONTENT, "engine", "nhv_defaults.conf"), rel.CONF, crlf=False)
+	rel.write(os.path.join(CONTENT, "engine", "nhv_defaults.conf"), STEAM_CONF, crlf=False)
 	rel.write(os.path.join(CONTENT, "README.txt"), README)
 	# (Steamworks: the API next to the program - achievements, rich presence)
 	sdk = ids.get("sdk", "")
-	dll = os.path.join(sdk, "redistributable_bin", "win64", "steam_api64.dll")
-	if not os.path.isfile(dll):
-		sys.exit("no steam_api64.dll at %s: set steam/steam.json's sdk to the Steamworks SDK's sdk folder" % dll)
-	shutil.copy2(dll, os.path.join(CONTENT, "engine", "bin", "steam_api64.dll"))
+	steamworks = ids.get("steamworks") is True
+	dll = os.path.join(CONTENT, "engine", "bin", "steam_api64.dll")
+	if steamworks:
+		src = os.path.join(sdk, "redistributable_bin", "win64", "steam_api64.dll")
+		if not os.path.isfile(src):
+			sys.exit("no steam_api64.dll at %s: set steam/steam.json's sdk to the Steamworks SDK's sdk folder" % src)
+		shutil.copy2(src, dll)
+	elif os.path.exists(dll):
+		os.remove(dll) # (one left in the engine's bin from a test)
 	# (the complete source with it: sold, NetHack's licence wants it there,
 	# not only a link to it)
 	make_source_archive.main(os.path.join(CONTENT, "source", "VoxHack-source.zip"))
@@ -173,8 +186,10 @@ def main():
 	steamcmd = os.path.join(sdk, "tools", "ContentBuilder", "builder", "steamcmd.exe")
 	rel.write(os.path.join(OUT, "upload.bat"), UPLOAD.format(
 		steamcmd=steamcmd, vdf=os.path.join(SCRIPTS, "app_build.vdf")))
-	shutil.copy2(os.path.join(ROOT, "steam", "rich_presence.vdf"), os.path.join(OUT, "rich_presence.vdf"))
-	make_steam_achievements.main()
+	if steamworks:
+		shutil.copy2(os.path.join(ROOT, "steam", "rich_presence.vdf"), os.path.join(OUT, "rich_presence.vdf"))
+		make_steam_achievements.main()
+	print("Steamworks (achievements, rich presence): %s" % ("in" if steamworks else "left out (steam/steam.json)"))
 
 	size = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(CONTENT) for f in fs)
 	print("%s (%.1f MB)" % (CONTENT, size / 1e6))

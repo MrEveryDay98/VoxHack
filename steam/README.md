@@ -1,22 +1,49 @@
-# VoxHack on Steam (Early Access): the kit
+# VoxHack on Steam: the kit
 
 What's ready, what only you can do, and in which order. The store page text
-is in [STORE_PAGE.md](STORE_PAGE.md).
+is in [STORE_PAGE.md](STORE_PAGE.md). Valve's rules below were read on
+2026-12-27 from partner.steamgames.com/doc.
+
+**The plan:** US$4.99 on Steam; the same game stays free on GitHub.
 
 ## 0. Decide first (blockers)
 
-- **SAM, the voice.** Its code has no licence (CREDITS.md). On itch and
-  GitHub that risk was accepted; on Steam, especially if the game is paid,
-  a takedown hurts more. Either accept it knowingly again, or ask me for a
-  build without SAM (Spoken lines off and the SAM code left out).
-- **Free or paid.** NetHack's licence allows selling the game, as long as
-  the full source stays available (it is: GitHub, linked from the README and
-  the store page). Steam's fee is the same either way.
+- **Not Early Access.** Valve: "The Early Access price of your game should be
+  no higher than that offered on any other service or website." Free on
+  GitHub and itch.io, a paid Early Access release would break that. The rule
+  is in the Early Access rules only (none like it is in the pricing pages),
+  so VoxHack goes out as a normal release, and the store page says plainly
+  that it's still being worked on. (Read the Steam Distribution Agreement for
+  a price clause when you sign it: it isn't public.) A released game can't go
+  back to Early Access.
+- **No link in the store text.** Valve allows no links to other websites in
+  the descriptions or pictures, not even an address written out. The project's
+  site goes in the **website field** (Store Page Editor > Basic Info):
+  https://mreveryday98.github.io/VoxHack/ - it has the free download and links
+  GitHub. The game's own README.txt links GitHub too.
+- **No Steam achievements for now.** Valve: copyleft licences (it names the
+  GPL) are "problematic" with its Steamworks SDK, and an application with
+  third-party open-source code that's incompatible with it must not be
+  distributed on Steam. NetHack's licence is copyleft, and only its copyright
+  holders could make an exception. So `"steamworks"` in
+  [steam.json](steam.json) is `false`: the build has no `steam_api64.dll`.
+  Steam doesn't need it: installing, updates, Steam Cloud, the overlay and
+  playtime work without. The game's own achievements stay. To have them on
+  Steam, get the NetHack DevTeam's yes in writing first, then set it to `true`.
+- **SAM, the voice.** Its code has no licence (CREDITS.md). The risk was
+  accepted for the free release; selling it is a bigger one, and on Steam you
+  warrant that you have the rights to everything in the game.
+- **Two recordings with no known licence** (CREDITS.md): the Dies Irae on the
+  Astral Plane and the three thunder sounds. Replace them before selling.
 - **The name "NetHack".** The licence covers the code, not the name. The
   store page says "based on NetHack" and "not an official NetHack release".
-  Consider telling the NetHack DevTeam before launch.
+  Tell the NetHack DevTeam before launch (and ask about the SDK then).
 - **Keep proof of your music and sound licences** (the royalty-free and
   CC0 sources in CREDITS.md). Valve can ask for it.
+
+Selling it is allowed: NetHack's licence lets you charge for handing over a
+copy, but whoever buys it may share it on freely, and the complete source has
+to come with it (it does: `source/` in the build).
 
 ## 1. Steamworks account (you; once)
 
@@ -25,7 +52,7 @@ is in [STORE_PAGE.md](STORE_PAGE.md).
    details**, and verify your identity.
 3. Pay the **Steam Direct fee** (US$100 per game; paid back once the game
    makes US$1,000).
-4. New developers wait **30 days** after paying before they can release.
+4. New developers wait **21 days** after paying before they can release.
    Use the time for the store page and builds.
 
 The app gets an **App ID**; under App Admin > SteamPipe > Depots, add a
@@ -56,7 +83,7 @@ Byte quota: 200 MB, number of files: 2000.
 
 **Depot: no redistributables needed** (every DLL ships with the game).
 
-## 2b. Achievements and rich presence (you; once, then when they change)
+## 2b. Achievements and rich presence (only with `"steamworks": true`)
 
 - **Stats & Achievements > Achievements:** add each one in
   `dist/steam/achievements/ACHIEVEMENTS.md`. The **API name must be exactly
@@ -76,7 +103,7 @@ Byte quota: 200 MB, number of files: 2000.
 ## 3. The build (me, then you upload)
 
 ```bash
-python -I tools/make_steam.py --desc "v0.7.0"
+py -3 -I tools/make_steam.py --desc "v0.22.1"
 ```
 
 This makes `dist/steam/content` (the game as a Steam install holds it) and
@@ -87,22 +114,23 @@ It differs from the zip release:
   `minetest.conf`: that file is the player's own settings, and Steam would
   put a shipped one back on every "Verify integrity of game files". (This
   needs the engine built after 2026-10-21; the script checks.)
+- the title doesn't check GitHub for a newer version: Steam updates the game.
 
-It also ships the Steamworks API (`steam_api64.dll`, from the SDK - its
-place is `sdk` in [steam.json](steam.json)): in the Steam build the game
-unlocks **Steam achievements** and shows **rich presence** (the zip and
-itch builds have no DLL and do neither), and it makes:
+It also makes `dist/steam/upload.bat`, which asks for your Steam login and
+uploads with the SDK's own steamcmd (it asks for your Steam Guard code the
+first time). Uploading with the SDK's tool puts none of the SDK in the game.
 
-- `dist/steam/upload.bat` - asks for your Steam login and uploads with the
-  SDK's own steamcmd (it asks for your Steam Guard code the first time);
-- `dist/steam/achievements/` - every achievement (ACHIEVEMENTS.md, also as a
-  .csv) with its two 256x256 icons, to set up in Steamworks (section 2b);
-- `dist/steam/rich_presence.vdf` - the rich presence strings (2b).
+With `"steamworks": true` (section 0 first) it also ships `steam_api64.dll`
+from the SDK, for Steam achievements and rich presence, and makes
+`dist/steam/achievements/` (every achievement, with its two 256x256 icons) and
+`dist/steam/rich_presence.vdf`, to set up in Steamworks (section 2b).
 
 The build also holds the game's complete source, `source/VoxHack-source.zip`
 (this repository and its NetHack and Luanti submodules, as committed): sold,
 NetHack's licence requires the source to come with the game, not just a
-link to it. Commit everything before building, or the zip won't match.
+link to it. Commit everything before building, or the zip won't match. The
+NetHack and Luanti files changed for VoxHack say so there, with the dates, as
+both licences ask (`VOXHACK-CHANGES.txt` lists them).
 
 Upload: run `dist\steam\upload.bat`.
 
@@ -111,31 +139,36 @@ Then in Steamworks > SteamPipe > Builds, set the new build live on the
 
 ## 4. Store page (you paste; text in STORE_PAGE.md)
 
-- Store page: descriptions, tags, system requirements, the **Early Access
-  questions**, content survey, **AI disclosure** (answer it yourself: it asks
-  whether players see content made with AI tools).
-- Art (PNG/JPG, no review quotes or awards on capsules):
+- Store page: descriptions, tags, system requirements, content survey, and
+  the **AI section** (what players see or hear that AI made; a draft answer is
+  in STORE_PAGE.md - check it, the statement is yours).
+- **Price:** US$4.99, with Steam's suggested prices for other currencies.
+- Art, in `dist/steam-art` (only the game's art and name on capsules: no
+  quotes, awards or prices):
 
-| Asset | Size |
-|---|---|
-| Header capsule | 920 x 430 |
-| Small capsule | 462 x 174 |
-| Main capsule | 1232 x 706 |
-| Vertical capsule | 748 x 896 |
-| Screenshots (at least 5) | 1920 x 1080 |
-| Library capsule | 600 x 900 |
-| Library hero | 3840 x 1240 |
-| Library logo (transparent) | 1280 x 720 |
-| Community icon | 184 x 184 |
-| Trailer (strongly recommended) | 1080p mp4 |
+| Asset | Size | File | State |
+|---|---|---|---|
+| Header capsule | 920 x 430 | `header_capsule_920x430.png` | ready |
+| Small capsule | 462 x 174 | `small_capsule_462x174.png` | ready |
+| Main capsule | 1232 x 706 | `main_capsule_1232x706.png` | ready |
+| Vertical capsule | 748 x 896 | `vertical_capsule_748x896.png` | ready |
+| Library capsule | 600 x 900 | `library_capsule_600x900.png` | ready |
+| Library header | 920 x 430 | `library_header_920x430.png` | ready |
+| Library hero (no text) | 3840 x 1240 | `library_hero_3840x1240.png` | ready |
+| Library logo (transparent) | 1280 x 720 | `library_logo_1280x720.png` | ready |
+| App icon | 184 x 184 JPG | `community_icon_184x184.jpg` | ready |
+| Shortcut icon | 256 x 256 PNG | `shortcut_icon_256x256.png` | ready |
+| Screenshots (at least 5) | 1920 x 1080 | `screenshots/` | the right size, but **retake them**: old versions, and test characters show in some |
+| Trailer | 1080p mp4 | - | **to make** |
 
-- Submit the store page for review (a few business days), then mark it
-  **Coming Soon**: it must be public for at least **2 weeks** before release.
+- Submit the store page for review at least 7 business days before you want it
+  up (a review takes 1 to 5 days), then mark it **Coming Soon**: it must be
+  public for at least **2 weeks** before release.
 - Submit the build for review too, then release.
 
 ## 5. Each update after that
 
-1. `python -I tools/make_steam.py --desc "vX.Y.Z"`
+1. `py -3 -I tools/make_steam.py --desc "vX.Y.Z"`
 2. `dist\steam\upload.bat`;
 3. set the build live in Steamworks;
 4. post the CHANGELOG section as a Steam news/update post (the itch devlog
