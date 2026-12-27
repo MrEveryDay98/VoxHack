@@ -30,6 +30,14 @@ if [ ! -f "$TOOL" ] || [ -n "$(find "$LUANTI/lib/sam" "$SND"/sam_* "$ROOT/tools/
 		"$SND/sam_hifi.cpp" "$ROOT/build/sam/sam_unity.o"
 fi
 
+# 2c. the Steam build's helper (steam/helper: a program of its own), which
+# only make_steam.py ships
+HELPER="$ROOT/build/steam/voxhack_steam.exe"
+if [ "$ROOT/steam/helper/voxhack_steam.cpp" -nt "$HELPER" ]; then
+	mkdir -p "$ROOT/build/steam"
+	clang++ -O2 -Wall -Wextra -std=c++17 -static -mwindows -o "$HELPER" "$ROOT/steam/helper/voxhack_steam.cpp"
+fi
+
 # 3. tiles
 if [ ! -f "$GAME/mods/nhv_tiles/textures/nhv_tiles.png" ]; then
 	python -I "$ROOT/tools/tiles2png.py" "$ROOT/external/nethack" "$GAME/mods/nhv_tiles/textures" "$GAME/mods/nhv_tiles/tilenames.lua"

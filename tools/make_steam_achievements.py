@@ -12,7 +12,9 @@
 The list comes from achievements.lua itself (tools/dump_achievements.lua,
 run with luajit), the sprites from the sprite sheet (nhv_tiles.png, by
 the names in tilenames.lua) - as the game's Achievements screen shows them.
-make_steam.py runs this; on its own:
+
+Only those in steam/achievements.txt: a new game may have 100 on Steam at
+first, and VoxHack has more. make_steam.py runs this; on its own:
 
     py -3 -I tools/make_steam_achievements.py
 """
@@ -27,6 +29,9 @@ from PIL import Image, ImageOps
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 MODS = os.path.join(ROOT, 'game', 'nethackvoxel', 'mods')
 OUT = os.path.join(ROOT, 'dist', 'steam', 'achievements')
+CHOSEN = os.path.join(ROOT, 'steam', 'achievements.txt')
+# (Steam's limit until the game has sold enough: raise it then)
+LIMIT = 100
 LUAJIT = r'C:\msys64\clang64\bin\luajit.exe'
 SIZE, SPRITE = 256, 192
 BACK = (20, 20, 24)
@@ -44,6 +49,21 @@ def achievements():
             i, name, desc, icon, group = (line.split('\t') + [''] * 5)[:5]
             rows.append({'id': i, 'name': name, 'desc': desc, 'icon': icon, 'group': group})
     return rows
+
+
+def chosen(rows):
+    ids = []
+    for line in open(CHOSEN, encoding='utf-8'):
+        i = line.split('#')[0].strip()
+        if i:
+            ids.append(i)
+    known = {a['id'] for a in rows}
+    wrong = [i for i in ids if i not in known] + sorted({i for i in ids if ids.count(i) > 1})
+    if wrong:
+        raise SystemExit('steam/achievements.txt: unknown or twice: ' + ', '.join(wrong))
+    if len(ids) > LIMIT:
+        raise SystemExit('steam/achievements.txt: %d achievements, Steam takes %d' % (len(ids), LIMIT))
+    return [a for a in rows if a['id'] in ids]
 
 
 def sheet():
@@ -66,7 +86,7 @@ def icon(img, cols, s):
 
 
 def main():
-    rows = achievements()
+    rows = chosen(achievements())
     names, cols, img = sheet()
     os.makedirs(OUT, exist_ok=True)
     missing = []

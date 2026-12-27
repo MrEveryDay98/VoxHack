@@ -21,16 +21,20 @@ is in [STORE_PAGE.md](STORE_PAGE.md). Valve's rules below were read on
   site goes in the **website field** (Store Page Editor > Basic Info):
   https://mreveryday98.github.io/VoxHack/ - it has the free download and links
   GitHub. The game's own README.txt links GitHub too.
-- **No Steam achievements for now.** Valve: copyleft licences (it names the
+- **Steam achievements through a separate program.** Valve: copyleft licences (it names the
   GPL) are "problematic" with its Steamworks SDK, and an application with
   third-party open-source code that's incompatible with it must not be
-  distributed on Steam. NetHack's licence is copyleft. So `"steamworks"` in
-  [steam.json](steam.json) is `false`: the build has no `steam_api64.dll`.
-  Steam doesn't need it: installing, updates, Steam Cloud, the overlay and
-  playtime work without. The game's own achievements stay. `true` ships
-  the DLL inside the game, at your own risk. Also, a new game may have only
-  **100** achievements on Steam until it sells enough, and VoxHack has 159:
-  choose which first.
+  distributed on Steam. NetHack's licence is copyleft. So the game has no
+  Steam code: a small program of its own ([helper](helper/README.md), MIT
+  licence) loads Valve's `steam_api64.dll`, and the game only writes it text
+  lines. That lowers the risk, it doesn't end it (NetHack's licence says
+  nothing about programs shipped together). `"steamworks": false` in
+  [steam.json](steam.json) leaves both out; everything else on Steam works
+  without them.
+- **100 achievements at most** on Steam until the game sells enough; VoxHack
+  has 159. [achievements.txt](achievements.txt) is the chosen 100: edit it
+  before setting them up. The others stay in the game, and once Steam allows
+  more, players get those they've already earned.
 - **SAM, the voice.** Its code has no licence (CREDITS.md). The risk was
   accepted for the free release; selling it is a bigger one, and on Steam you
   warrant that you have the rights to everything in the game.
@@ -99,9 +103,11 @@ Byte quota: 200 MB, number of files: 2000.
   Aspirant, Dlvl 4 (Gnomish Mines)", or "At the title screen".
 - Testing before the app exists: put a `steam_appid.txt` containing `480`
   (Valve's test app, Spacewar) in `dist/steam/content/engine` and start
-  `engine\bin\luanti.exe` from there with Steam running. You show as
-  playing Spacewar meanwhile; its achievements aren't ours, so unlocking
-  only says "no achievement" in debug.txt - that's the check it works.
+  `bin\luanti.exe` with `engine` as the working folder and Steam running. You show as
+  playing Spacewar meanwhile; its achievements aren't ours, so each
+  is answered "unknown" - debug.txt says "[nhv] Steam: started, app 480".
+  `py -3 -I tools/test_steam_helper.py` tests the helper against a stand-in
+  for Steam.
 
 ## 3. The build (me, then you upload)
 
@@ -123,9 +129,10 @@ It also makes `dist/steam/upload.bat`, which asks for your Steam login and
 uploads with the SDK's own steamcmd (it asks for your Steam Guard code the
 first time). Uploading with the SDK's tool puts none of the SDK in the game.
 
-With `"steamworks": true` (section 0 first) it also ships `steam_api64.dll`
-from the SDK, for Steam achievements and rich presence, and makes
-`dist/steam/achievements/` (every achievement, with its two 256x256 icons) and
+With `"steamworks": true` (as it is) it also ships the Steam helper and the
+SDK's `steam_api64.dll` in `engine/bin/steam`, for Steam achievements and rich
+presence, and makes
+`dist/steam/achievements/` (the chosen 100, each with its two 256x256 icons) and
 `dist/steam/rich_presence.vdf`, to set up in Steamworks (section 2b).
 
 The build also holds the game's complete source, `source/VoxHack-source.zip`

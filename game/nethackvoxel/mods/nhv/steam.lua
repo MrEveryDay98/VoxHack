@@ -1,9 +1,10 @@
--- Steam, in the Steam build (the VoxHack engine's nhv_steam: core.nhv_steam*
--- - nothing, everywhere else):
+-- Steam, in the Steam build (the VoxHack engine's nhv_steam: core.nhv_steam*,
+-- lines to a separate helper program, steam/helper - nothing, everywhere else):
 --   * achievements: each one unlocked (achievements.lua) unlocked on Steam
 --     too, under its own id (the API names set up in Steamworks:
---     steam/ACHIEVEMENTS.md); those unlocked before - a save brought over
---     from the itch build - sent once when the game starts
+--     steam/achievements.txt - the ones not there are only in the game);
+--     those unlocked before - in the itch build, or before Steam had them -
+--     sent when the game starts (Steam leaves alone the ones it has)
 --   * rich presence: what your friends see you doing - "Alex the Aspirant,
 --     Dlvl 4 (Gnomish Mines)", or at the title screen (the strings:
 --     steam/rich_presence.vdf, uploaded in Steamworks)
@@ -21,7 +22,7 @@ function steam.achieve(id)
 	end
 end
 
--- (those already unlocked, once)
+-- (those already unlocked)
 core.after(0, function()
 	if not steam.on() then
 		return

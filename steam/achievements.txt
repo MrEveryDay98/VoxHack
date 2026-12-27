@@ -1,0 +1,179 @@
+# VoxHack's achievements on Steam, by id: at most 100 until the game has sold
+# enough for Steam to allow more (VoxHack has 159; the rest are in the game
+# only). To swap one, put a # before its line and take one away from another's.
+# Read by tools/make_steam_achievements.py.
+
+# --- The dungeon
+mines            # Into the Mines: Enter the Gnomish Mines
+minetown         # Town and Country: Reach Minetown
+mines_prize      # Rock Bottom: Find the luckstone at Mines' End
+sokoban          # Heave Ho: Enter Sokoban
+soko_prize       # Puzzle Master: Take Sokoban's prize
+oracle           # Words of Wisdom: Consult the Oracle
+bigroom          # Room to Breathe: Enter the Big Room
+medusa           # Stone Cold: Kill Medusa
+tune             # Passtune: Learn the castle drawbridge's tune
+gehennom         # Abandon Hope: Enter Gehennom
+bell             # For Whom It Tolls: Get the Bell of Opening
+candelabrum      # Seven Candles: Get the Candelabrum of Invocation
+book             # Necronomicon: Get the Book of the Dead
+invocation       # The Invocation: Perform the Invocation
+amulet           # The Amulet: Get the Amulet of Yendor
+endgame          # Beyond the Dungeon: Enter the Elemental Planes
+astral           # Among the Stars: Reach the Astral Plane
+ascended         # Demigod: Ascend
+
+# --- Firsts
+shop             # Window Shopping: Enter a shop
+temple           # Sanctuary: Enter a temple
+novel            # A Good Read: Read a passage from a Discworld novel
+rank1            # Moving Up: Reach your role's second title (experience level 3)
+#rank2            # Seasoned: Reach your role's third title (experience level 6)
+rank3            # Veteran: Reach your role's fourth title (experience level 10)
+rank4            # Accomplished: Reach your role's fifth title (experience level 14)
+#rank5            # Renowned: Reach your role's sixth title (experience level 18)
+rank6            # Famed: Reach your role's seventh title (experience level 22)
+#rank7            # Legendary: Reach your role's eighth title (experience level 26)
+rank8            # Highest Title: Reach your role's ninth title (experience level 30)
+
+# --- Milestones
+quest_home       # The Call: Reach your Quest's home
+quest_accepted   # Worthy: Be given your Quest by its leader
+quest_nemesis    # Nemesis: Kill your Quest's nemesis
+quest_artifact   # Quest Complete: Take your Quest's artifact
+ludios           # Fort Knox: Reach Fort Ludios
+croesus          # Richest Man Alive: Kill Croesus
+castle           # Storming the Castle: Enter the Castle
+castle_wand      # Your Wish Is...: Take the Castle's wand of wishing
+valley           # The Valley of the Dead: Enter the Valley of the Dead
+wizard_tower     # The Tower: Enter the Wizard's Tower
+vlad             # Stake Through the Heart: Kill Vlad the Impaler
+wizard           # Rodney: Kill the Wizard of Yendor
+wizard5          # He Keeps Coming Back: Kill the Wizard of Yendor five times in one game
+juiblex          # Slime Lord: Kill Juiblex
+orcus            # Prince of the Undead: Kill Orcus
+yeenoghu         # Gnoll Lord: Kill Yeenoghu
+demogorgon       # Prince of Demons: Kill Demogorgon
+asmodeus         # Lord of the Ninth: Kill Asmodeus
+baalzebub        # Lord of the Flies: Kill Baalzebub
+dispater         # Iron City: Kill Dispater
+death            # Death Dies: Kill Death
+famine           # A Full Plate: Kill Famine
+pestilence       # Clean Bill of Health: Kill Pestilence
+depth20          # Deeper: Reach dungeon level 20
+depth30          # Deeper Still: Reach dungeon level 30
+#depth40          # The Depths: Reach dungeon level 40
+depth50          # Rock Bottom, Really: Reach dungeon level 50
+
+# --- Power
+wish             # Wishful Thinking: Make a wish
+crowned          # Crowned: Be crowned by your god
+excalibur        # The Lady of the Lake: Get Excalibur from a fountain
+named_artifact   # What's in a Name: Make an artifact by naming it
+god_gift         # A Gift from Above: Be given an artifact for a sacrifice
+altar_converted  # Conversion: Convert an altar to your god
+stat_max         # Peak Condition: Raise a characteristic to its maximum
+ac-10            # Untouchable: Reach armor class -10
+ac-20            # Walking Fortress: Reach armor class -20
+resist_all       # Proof Against All: Resist fire, cold, shock, sleep, poison and disintegration at once
+expert           # Mastery: Reach Expert in a skill
+poly_dragon      # Dragon Form: Turn into a dragon
+poly_controlled  # Shapeshifter: Change form, choosing what into
+poly_undead      # Undeath: Turn into an undead creature
+dragon_pet       # Here Be Dragons: Have a grown dragon as a pet
+
+# --- Artifacts
+#art_excalibur    # Excalibur: Get Excalibur
+#art_stormbringer # Stormbringer: Get Stormbringer
+#art_mjollnir     # Mjollnir: Get Mjollnir
+#art_cleaver      # Cleaver: Get Cleaver
+#art_grimtooth    # Grimtooth: Get Grimtooth
+#art_orcrist      # Orcrist: Get Orcrist
+#art_sting        # Sting: Get Sting
+#art_magicbane    # Magicbane: Get Magicbane
+#art_frost_brand  # Frost Brand: Get Frost Brand
+#art_fire_brand   # Fire Brand: Get Fire Brand
+#art_dragonbane   # Dragonbane: Get Dragonbane
+#art_demonbane    # Demonbane: Get Demonbane
+#art_werebane     # Werebane: Get Werebane
+#art_grayswandir  # Grayswandir: Get Grayswandir
+#art_giantslayer  # Giantslayer: Get Giantslayer
+#art_ogresmasher  # Ogresmasher: Get Ogresmasher
+#art_trollsbane   # Trollsbane: Get Trollsbane
+#art_vorpal_blade # Vorpal Blade: Get Vorpal Blade
+#art_snickersnee  # Snickersnee: Get Snickersnee
+#art_sunsword     # Sunsword: Get Sunsword
+#art_orb_of_detection # The Orb of Detection: Get the Orb of Detection
+#art_heart_of_ahriman # The Heart of Ahriman: Get the Heart of Ahriman
+#art_sceptre_of_might # The Sceptre of Might: Get the Sceptre of Might
+#art_staff_of_aesculapius # The Staff of Aesculapius: Get the Staff of Aesculapius
+#art_magic_mirror_of_merlin # The Magic Mirror of Merlin: Get the Magic Mirror of Merlin
+#art_eyes_of_the_overworld # The Eyes of the Overworld: Get the Eyes of the Overworld
+#art_mitre_of_holiness # The Mitre of Holiness: Get the Mitre of Holiness
+#art_longbow_of_diana # The Longbow of Diana: Get the Longbow of Diana
+#art_master_key_of_thievery # The Master Key of Thievery: Get the Master Key of Thievery
+#art_tsurugi_of_muramasa # The Tsurugi of Muramasa: Get the Tsurugi of Muramasa
+#art_platinum_yendorian_express_card # The Platinum Yendorian Express Card: Get the Platinum Yendorian Express Card
+#art_orb_of_fate  # The Orb of Fate: Get the Orb of Fate
+#art_eye_of_the_aethiopica # The Eye of the Aethiopica: Get the Eye of the Aethiopica
+
+# --- Combat
+kill100          # Hundred Down: Kill 100 monsters (across all your games)
+kill1000         # Thousand Down: Kill 1,000 monsters (across all your games)
+trice_melee      # Hands Off: Kill a cockatrice or chickatrice in melee
+wield_trice      # Rubber Chicken: Wield a cockatrice corpse
+far_kill         # Sharpshooter: Kill with something thrown or fired from 8 or more squares away
+polearm_kill     # Reach Out: Kill with a polearm's hit from a distance
+snickersnee      # Shkinng!: Land Snickersnee's free hit
+shopkeeper       # Hostile Takeover: Kill a shopkeeper
+blind_kill       # Blind Fury: Kill a monster while blind
+boulder_kill     # Look Out Below: Kill a monster with a boulder you dropped
+priest_kill      # Heresy: Kill a priest of your own god
+
+# --- Oddities
+quick_death      # That Was Quick: Die within 10 turns of starting
+genocided        # Self-Inflicted: Genocide yourself
+gourmet          # Gourmet: Eat 20 different kinds of corpses (across all your games)
+sink_ring        # Down the Drain: Get a ring out of a sink
+creamed          # Pie in the Face: Blind yourself with a cream pie
+shk_paid         # Restitution: Pay a shopkeeper for damage you did
+
+# --- Ascensions
+asc_archeologist # Archeologist: Ascend as an Archeologist
+asc_barbarian    # Barbarian: Ascend as a Barbarian
+asc_caveman      # Caveman: Ascend as a Caveman or Cavewoman
+asc_healer       # Healer: Ascend as a Healer
+asc_knight       # Knight: Ascend as a Knight
+asc_monk         # Monk: Ascend as a Monk
+asc_priest       # Priest: Ascend as a Priest or Priestess
+asc_rogue        # Rogue: Ascend as a Rogue
+asc_ranger       # Ranger: Ascend as a Ranger
+asc_samurai      # Samurai: Ascend as a Samurai
+asc_tourist      # Tourist: Ascend as a Tourist
+asc_valkyrie     # Valkyrie: Ascend as a Valkyrie
+asc_wizard       # Wizard: Ascend as a Wizard
+#asc_human        # Human: Ascend as a human
+#asc_elf          # Elf: Ascend as an elf
+#asc_dwarf        # Dwarf: Ascend as a dwarf
+#asc_gnome        # Gnome: Ascend as a gnome
+#asc_orc          # Orc: Ascend as an orc
+#asc_lawful       # Lawful: Ascend lawful
+#asc_neutral      # Neutral: Ascend neutral
+#asc_chaotic      # Chaotic: Ascend chaotic
+#asc_male         # Male: Ascend as a man
+#asc_female       # Female: Ascend as a woman
+#atheist          # Atheist: Ascend without praying, sacrificing or using a priest
+foodless         # Foodless: Ascend without eating
+#vegan            # Vegan: Ascend eating no animal products
+#vegetarian       # Vegetarian: Ascend eating no meat
+#weaponless       # Weaponless: Ascend without hitting with a wielded weapon
+pacifist         # Pacifist: Ascend without killing a monster yourself
+#illiterate       # Illiterate: Ascend without reading anything
+#polypileless     # Polypileless: Ascend without polymorphing an object
+#polyselfless     # Polyselfless: Ascend without changing form
+wishless         # Wishless: Ascend without wishing
+#artiwishless     # Artiwishless: Ascend without wishing for an artifact
+#genocideless     # Genocideless: Ascend without genociding
+#blind_ascension  # Blind from Birth: Ascend having been blind the whole game
+#nudist           # Nudist: Ascend without ever wearing armor
+#sokoban_clean    # By the Rules: Ascend having finished Sokoban without breaking its rules

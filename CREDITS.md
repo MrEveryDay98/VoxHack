@@ -73,9 +73,10 @@ with the wording they asked for where they gave one.
 2. **The name.** NetHack's licence covers the code, not the name. The game
    says "based on NetHack" and that it isn't an official NetHack release.
 3. **Steamworks.** Valve says its SDK is problematic with copyleft licences,
-   and NetHack's is one: the Steam build leaves `steam_api64.dll` out
-   (`"steamworks": false` in `steam/steam.json`), and with it Steam
-   achievements and rich presence.
+   and NetHack's is one: the game doesn't load `steam_api64.dll`. The Steam
+   build has it beside a separate program, `voxhack_steam.exe`
+   (`steam/helper`, MIT licence), which the game writes text lines to
+   (`"steamworks"` in `steam/steam.json`; the free builds have neither).
 4. **Music and sounds of unknown origin.** The Dies Irae track and the
    thunder sounds were saved from YouTube: find their licences or replace
    them (see **Music and sounds**) before selling the game. Found so far

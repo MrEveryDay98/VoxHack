@@ -18,12 +18,14 @@ option), so there's no shortcut maker and no Play launcher. Also made:
 dist/steam/upload.bat.
 
 With "steamworks": true in steam/steam.json, the Steamworks API's
-steam_api64.dll goes next to it (from the SDK: "sdk" there), so the game
-unlocks Steam achievements and shows rich presence (nhv_steam: without the
-DLL, as in the zip and itch builds, it does neither), and
-dist/steam/achievements is made (make_steam_achievements.py: the list and
-icons to set up in Steamworks). It's false: Valve says its SDK and copyleft
-code such as NetHack's don't go together (steam/README.md, section 0).
+steam_api64.dll is shipped (from the SDK: "sdk" there) with VoxHack's Steam
+helper, a separate program, in engine/bin/steam: the game writes it text
+lines and it unlocks Steam achievements and shows rich presence
+(steam/helper; the zip and itch builds have neither). Then
+dist/steam/achievements is made too (make_steam_achievements.py: the list and
+icons to set up in Steamworks). Never the DLL next to the game itself: Valve
+says its SDK and copyleft code such as NetHack's don't go together
+(steam/README.md, section 0).
 
 The app and depot ids are in steam/steam.json (from the Steamworks partner
 site). Uploading needs your Steam partner login, so you run it yourself -
@@ -47,6 +49,7 @@ ROOT = rel.ROOT
 OUT = os.path.join(ROOT, "dist", "steam")
 CONTENT = os.path.join(OUT, "content")
 SCRIPTS = os.path.join(OUT, "scripts")
+HELPER = os.path.join(ROOT, "build", "steam", "voxhack_steam.exe")
 
 # (upload.bat: your Steam login asked, the SDK's steamcmd run)
 UPLOAD = """@echo off
@@ -163,17 +166,24 @@ def main():
 			os.remove(p)
 	rel.write(os.path.join(CONTENT, "engine", "nhv_defaults.conf"), STEAM_CONF, crlf=False)
 	rel.write(os.path.join(CONTENT, "README.txt"), README)
-	# (Steamworks: the API next to the program - achievements, rich presence)
+	# (Steamworks: the helper program and Valve's API, in a folder of their
+	# own - achievements, rich presence)
 	sdk = ids.get("sdk", "")
 	steamworks = ids.get("steamworks") is True
-	dll = os.path.join(CONTENT, "engine", "bin", "steam_api64.dll")
+	stray = os.path.join(CONTENT, "engine", "bin", "steam_api64.dll")
+	if os.path.exists(stray):
+		os.remove(stray) # (one left in the engine's bin from a test)
 	if steamworks:
 		src = os.path.join(sdk, "redistributable_bin", "win64", "steam_api64.dll")
 		if not os.path.isfile(src):
 			sys.exit("no steam_api64.dll at %s: set steam/steam.json's sdk to the Steamworks SDK's sdk folder" % src)
-		shutil.copy2(src, dll)
-	elif os.path.exists(dll):
-		os.remove(dll) # (one left in the engine's bin from a test)
+		code = os.path.join(ROOT, "steam", "helper", "voxhack_steam.cpp")
+		if not os.path.isfile(HELPER) or os.path.getmtime(HELPER) < os.path.getmtime(code):
+			sys.exit("no up-to-date %s: run tools/deploy.sh" % HELPER)
+		folder = os.path.join(CONTENT, "engine", "bin", "steam")
+		os.makedirs(folder)
+		for f in (src, HELPER, os.path.join(ROOT, "steam", "helper", "LICENSE.txt")):
+			shutil.copy2(f, folder)
 	# (the complete source with it: sold, NetHack's licence wants it there,
 	# not only a link to it)
 	make_source_archive.main(os.path.join(CONTENT, "source", "VoxHack-source.zip"))
