@@ -74,16 +74,31 @@ The app gets an **App ID**; under App Admin > SteamPipe > Depots, add a
 | Operating system | Windows, 64-bit only |
 | Launch type | Launch (default) |
 
-**Steam Cloud (Auto-Cloud)**, so saves survive a reinstall or a new PC.
-Without it, uninstalling deletes the save (it's inside the install folder):
+**Steam Cloud (Auto-Cloud)**, so the saved character follows the player to
+another PC or a new install. No code: Steam copies these files before the game
+starts and after it closes.
 
-| Root | Subdirectory | Pattern | Recursive |
-|---|---|---|---|
-| `GameInstall` | `engine/worlds/nethack` | `*` | yes |
-| `GameInstall` | `engine` | `minetest.conf` | no |
-| `WinAppDataRoaming` | `NetHackVoxel` | `achievements.json` | no |
+| Root | Subdirectory | Pattern | OS | Recursive |
+|---|---|---|---|---|
+| App Install Directory | `engine/worlds/nethack/nethack` | `*` | Cross-Platform | yes |
+| WinAppDataRoaming | `NetHackVoxel` | `achievements.json` | Cross-Platform | no |
 
-Byte quota: 200 MB, number of files: 2000.
+Byte quota: 20 MB, number of files: 200 (a save, the scores, the bones and
+the logs are under 1 MB). Save, then **Publish**.
+
+- **Not `minetest.conf`**: it holds the window's size and the graphics, which
+  Valve says to keep out of the Cloud. Continue finds the save without it.
+- **Not the rest of `engine/worlds/nethack`**: the 3D world (`map.sqlite`, 7 MB)
+  is built again from the save, `mod_storage.sqlite` goes with that world (so
+  quick slots stay on each PC), and `world.mt` is the build's own.
+- Checked without Steam (2026-12-27): a fresh install given only that folder
+  offered the character, continued the game and saved it on closing. The
+  syncing itself can only be tried with the app id: `steam://open/console`,
+  `testappcloudpaths <app id>`, `set_spew_level 4 4`, then start the game from
+  Steam; the second PC, or a reinstall, is the real test.
+- **Two Steam accounts on one PC share the install folder**, and so its saves:
+  Steam would put one player's save in the other's Cloud. A save folder for
+  each account would need a change in the game.
 
 **Depot: no redistributables needed** (every DLL ships with the game).
 
