@@ -104,10 +104,14 @@ the logs are under 1 MB). Save, then **Publish**.
 
 ## 2b. Achievements and rich presence (only with `"steamworks": true`)
 
-- **Stats & Achievements > Achievements:** add each one in
-  `dist/steam/achievements/ACHIEVEMENTS.md`. The **API name must be exactly
-  its id** (the game unlocks it by that name); the icons are `<id>.jpg` and
-  `<id>_locked.jpg` beside it. "Hidden" marks a suggestion only. Publish.
+- **Stats & Achievements > Achievements:** click the banner to the new
+  editor, then **Bulk Import/Export**, and drop in everything in
+  `dist/steam/achievements/import` (two CSV files, and two icons for each
+  achievement). Check the pending changes: 100 to add. **Save imported
+  data**, then publish. The API names must stay exactly as they are (the
+  game unlocks by them). Seven of the late game are set to Spoiler; the list
+  is in `ACHIEVEMENTS.md` beside the folder. Tick **Steam Achievements** in
+  the store page's Supported Features too.
   Achievements players already had in the itch build are sent to Steam the
   first time the Steam build starts.
 - **Stats & Achievements > Rich Presence:** upload
