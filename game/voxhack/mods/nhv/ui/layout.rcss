@@ -108,9 +108,8 @@ scrollbarvertical sliderarrowdec, scrollbarvertical sliderarrowinc { width: 0dp;
 .menu-row .item-text { display: inline-block; }
 .menu-header { margin: 4dp 0dp 2dp 0dp; }
 
-/* the status panel (the HUD's layer: no input) */
+/* the HUD's layer (no input) */
 body.layer-panel { width: 100%; height: 100%; }
-.status-panel { position: absolute; left: 8dp; bottom: 110dp; width: 180dp; }
 
 /* the wiki: lines of runs of text */
 .wiki { width: 620dp; }
