@@ -106,7 +106,7 @@ Inventory > Graphics (applies immediately, remembered):
 
 ## Sprites (moddable)
 All sprites and tile textures come from one sprite sheet:
-`game/nethackvoxel/mods/nhv_tiles/textures/nhv_tiles.png`.
+`game/voxhack/mods/nhv_tiles/textures/nhv_tiles.png`.
 
 - **Layout:** 48 sprites per row, 16×16 each, numbered from 0 left to right, top to bottom.
   It holds NetHack's original pixels, drop shadows included. Edit them however you like.
@@ -180,7 +180,7 @@ All sprites and tile textures come from one sprite sheet:
   own thread; a custom window port turns its output into events and blocks for input.
 - `external/luanti` (branch `nhv`): exposes the API to Lua as `core.nh_*`
   (`src/script/lua_api/l_nethack.cpp`).
-- `game/nethackvoxel`: the Luanti game.
+- `game/voxhack`: the Luanti game.
   - `nh.lua`: drives NetHack.
   - `terrain.lua`: map â†’ nodes.
   - `mobs.lua`: sprites and tweening.

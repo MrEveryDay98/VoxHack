@@ -7,7 +7,7 @@ if not exist "%ENGINE%\bin\luanti.exe" set "ENGINE=%~dp0..\external\luanti"
 cd /d "%ENGINE%"
 if not exist worlds\nethack_debug mkdir worlds\nethack_debug
 if not exist worlds\nethack_debug\world.mt (
-  echo gameid = nethackvoxel> worlds\nethack_debug\world.mt
+  echo gameid = voxhack> worlds\nethack_debug\world.mt
   echo backend = sqlite3>> worlds\nethack_debug\world.mt
   echo player_backend = sqlite3>> worlds\nethack_debug\world.mt
   echo auth_backend = sqlite3>> worlds\nethack_debug\world.mt

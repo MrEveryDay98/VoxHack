@@ -7,7 +7,7 @@ sunk in. Each 24x24, nine 8x8 pieces. Draw your own over them.
 import os
 from PIL import Image
 
-OUT = os.path.join(os.path.dirname(__file__), '..', 'game', 'nethackvoxel', 'mods', 'nhv_tiles', 'textures')
+OUT = os.path.join(os.path.dirname(__file__), '..', 'game', 'voxhack', 'mods', 'nhv_tiles', 'textures')
 N = 24
 
 

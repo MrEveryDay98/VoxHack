@@ -1,4 +1,4 @@
-"""Write game/nethackvoxel/mods/nhv_sounds/sounds/notes/: one short MIDI
+"""Write game/voxhack/mods/nhv_sounds/sounds/notes/: one short MIDI
 file per note (the 12 notes of an octave) for each instrument NetHack plays
 notes on, played with the game's SoundFont:
 
@@ -13,7 +13,7 @@ Usage: python -I tools/make_note_midis.py
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "game", "nethackvoxel", "mods", "nhv_sounds", "sounds", "notes")
+OUT = os.path.join(ROOT, "game", "voxhack", "mods", "nhv_sounds", "sounds", "notes")
 
 BOARD_PROGRAM = 80  # ocarina: a bright, squeaky whistle
 # General MIDI program (1-based) -> MIDI note of its C (where it sounds best)

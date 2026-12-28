@@ -1,6 +1,6 @@
 """Make the intro editor world: the opening's forest, made by Luanti's world
 generator (rolling grass, NetHack's trees), where you put down the
-camera's way through it (game/nethackvoxel/mods/nhv/intro_editor.lua).
+camera's way through it (game/voxhack/mods/nhv/intro_editor.lua).
 
     python -I tools/make_intro_world.py [name] [--run]
 
@@ -34,7 +34,7 @@ def main():
     if not os.path.isdir(world):
         os.makedirs(world)
         with open(os.path.join(world, "world.mt"), "w", encoding="utf-8") as f:
-            f.write("gameid = nethackvoxel\nbackend = sqlite3\nplayer_backend = sqlite3\n"
+            f.write("gameid = voxhack\nbackend = sqlite3\nplayer_backend = sqlite3\n"
                     "auth_backend = sqlite3\nmod_storage_backend = sqlite3\n")
         with open(os.path.join(world, "map_meta.txt"), "w", encoding="utf-8") as f:
             f.write(MAP_META)

@@ -16,7 +16,7 @@ from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-TILES = os.path.join(ROOT, "game", "nethackvoxel", "mods", "nhv_tiles")
+TILES = os.path.join(ROOT, "game", "voxhack", "mods", "nhv_tiles")
 SHEET = os.path.join(TILES, "textures", "nhv_tiles.png")
 NAMES = os.path.join(TILES, "tilenames.lua")
 MONSTERS_H = os.path.join(ROOT, "external", "nethack", "include", "monsters.h")

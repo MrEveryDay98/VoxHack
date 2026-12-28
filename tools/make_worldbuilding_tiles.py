@@ -21,10 +21,10 @@ import json
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TILES = os.path.join(ROOT, "game", "nethackvoxel", "mods", "nhv_tiles")
+TILES = os.path.join(ROOT, "game", "voxhack", "mods", "nhv_tiles")
 SHEET = os.path.join(TILES, "textures", "nhv_worldbuilding.png")
 NAMES = os.path.join(TILES, "worldbuilding.json")
-FONT = os.path.join(ROOT, "game", "nethackvoxel", "mods", "nhv", "fonts", "nhv_retro.ttf")
+FONT = os.path.join(ROOT, "game", "voxhack", "mods", "nhv", "fonts", "nhv_retro.ttf")
 COLS = 16
 
 # the vanilla tiles' palette (other.txt letters)

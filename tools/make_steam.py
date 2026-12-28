@@ -67,7 +67,7 @@ NOT_ON_STEAM = ["Create Play Shortcut.bat", os.path.join("Launchers", "Play VoxH
 
 # (the prefab, monster and opening editors: the game runs without them -
 # init.lua's HAS_EDITORS. Their code stays in source/, which is everything)
-EDITORS = [os.path.join("engine", "games", "nethackvoxel", "mods", "nhv", f) for f in (
+EDITORS = [os.path.join("engine", "games", "voxhack", "mods", "nhv", f) for f in (
 	"editor.lua", "editor_draw.lua", "editor_tools.lua", "intro_editor.lua", "monsteredit.lua", "palette.lua")]
 
 # (Steam updates the game itself: no "a newer version is on GitHub")

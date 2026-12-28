@@ -8,7 +8,7 @@ ok=0
 ALLOWED=" core nhv nhv_tiles vector VoxelArea ItemStack PcgRandom DIR_DELIM dofile math table string io os \
 ipairs pairs next type tonumber tostring setmetatable getmetatable rawget rawset select \
 unpack error assert pcall xpcall print loadstring "
-for f in game/nethackvoxel/mods/*/*.lua; do
+for f in game/voxhack/mods/*/*.lua; do
 	luajit -bl "$f" > /tmp/luabc.txt 2> /tmp/luaerr.txt || { cat /tmp/luaerr.txt; ok=1; continue; }
 	for g in $(grep -oE "G(GET|SET) .*; \"[A-Za-z_0-9]+\"" /tmp/luabc.txt | sed -E "s/.*\"([A-Za-z_0-9]+)\"/\1/" | sort -u); do
 		case "$ALLOWED" in

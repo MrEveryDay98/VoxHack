@@ -22,7 +22,7 @@ import sys
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "..", "game", "nethackvoxel", "mods", "nhv_tiles", "textures")
+OUT = os.path.join(HERE, "..", "game", "voxhack", "mods", "nhv_tiles", "textures")
 FONT = os.path.join(HERE, "fonts", "Px437_IBM_EGA_8x14.ttf")
 
 CW, CH = 8, 14  # the EGA's character cell

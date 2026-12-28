@@ -1,4 +1,4 @@
-"""Polymorphed fists' colours (game/nethackvoxel/mods/nhv_tiles/poly_colors.lua).
+"""Polymorphed fists' colours (game/voxhack/mods/nhv_tiles/poly_colors.lua).
 
 Polymorphed and bare-handed, your fist is palette-swapped to the two main
 colours of what you've turned into: this finds each monster tile's two
@@ -16,7 +16,7 @@ from collections import Counter
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TILES = os.path.join(HERE, "..", "game", "nethackvoxel", "mods", "nhv_tiles")
+TILES = os.path.join(HERE, "..", "game", "voxhack", "mods", "nhv_tiles")
 TEX = os.path.join(TILES, "textures")
 SHEET = os.path.join(TEX, "nhv_tiles.png")
 NAMES = os.path.join(TILES, "tilenames.lua")

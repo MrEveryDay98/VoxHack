@@ -6,7 +6,7 @@ Reads:
                     (tools/make_splev_templates.py writes it): its terrain
                     before any flip, its fixed regions, stair, branch and
                     teleport regions, stairs and portals
-  game/nethackvoxel/mods/nhv/splev_templates.txt
+  game/voxhack/mods/nhv/splev_templates.txt
                     the fixed regions the prefab editor builds (areas.lua)
   mod_data/nhv/areas/*.dat
                     how much of each one is built

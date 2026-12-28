@@ -81,7 +81,7 @@ starts and after it closes.
 | Root | Subdirectory | Pattern | OS | Recursive |
 |---|---|---|---|---|
 | App Install Directory | `engine/worlds/nethack/nethack` | `*` | Cross-Platform | yes |
-| WinAppDataRoaming | `NetHackVoxel` | `achievements.json` | Cross-Platform | no |
+| WinAppDataRoaming | `VoxHack` | `achievements.json` | Cross-Platform | no |
 
 Byte quota: 20 MB, number of files: 200 (a save, the scores, the bones and
 the logs are under 1 MB). Save, then **Publish**.

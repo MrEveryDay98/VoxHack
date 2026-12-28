@@ -2,7 +2,7 @@
 
     python tools/make_title_placeholders.py
 
-Writes game/nethackvoxel/mods/nhv_tiles/textures/:
+Writes game/voxhack/mods/nhv_tiles/textures/:
   nhv_title_logo.png  "VOXHACK" in the game's pixel font (transparent)
   nhv_title_bg.png    a dim brick wall (the screen's background)
 Any PNGs with those names work: the logo is drawn 4:1 (wide), the
@@ -15,8 +15,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-OUT = os.path.join(ROOT, "game", "nethackvoxel", "mods", "nhv_tiles", "textures")
-FONT = os.path.join(ROOT, "game", "nethackvoxel", "mods", "nhv", "fonts", "nhv_retro.ttf")
+OUT = os.path.join(ROOT, "game", "voxhack", "mods", "nhv_tiles", "textures")
+FONT = os.path.join(ROOT, "game", "voxhack", "mods", "nhv", "fonts", "nhv_retro.ttf")
 
 
 def logo():

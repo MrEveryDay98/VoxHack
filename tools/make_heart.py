@@ -7,7 +7,7 @@ heart - red, a dark red edge at its bottom, a light spot top left.
 import os
 from PIL import Image
 
-OUT = os.path.join(os.path.dirname(__file__), '..', 'game', 'nethackvoxel', 'mods', 'nhv_effects',
+OUT = os.path.join(os.path.dirname(__file__), '..', 'game', 'voxhack', 'mods', 'nhv_effects',
                    'textures', 'nhvfx_heart.png')
 SHAPE = [
     '.RR...RR.',

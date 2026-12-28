@@ -101,14 +101,14 @@ with Pillow.
 4. Play: `Launchers\Play VoxHack.bat`. To make a release zip:
    `python -I tools/make_release.py` (writes `dist/VoxHack-<date>-<commit>.zip`).
 
-Lua changes in `game/nethackvoxel` need no rebuild: the game folder is linked
+Lua changes in `game/voxhack` need no rebuild: the game folder is linked
 into the engine. More detail in [docs/STATUS.md](docs/STATUS.md).
 
 ### Layout
 
 | Path | What |
 |---|---|
-| `game/nethackvoxel` | The game (Luanti mods, in Lua): the 3D world, controls, HUD, sound |
+| `game/voxhack` | The game (Luanti mods, in Lua): the 3D world, controls, HUD, sound |
 | `nhcore` | The bridge between NetHack and the engine (built into `nethack.dll`) |
 | `external/nethack` | NetHack 3.7, modified (submodule, branch `nhv`) |
 | `external/luanti` | Luanti, modified (submodule, branch `nhv`) |

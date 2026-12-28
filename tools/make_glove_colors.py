@@ -1,4 +1,4 @@
-"""Glove colours for the fists (game/nethackvoxel/mods/nhv_tiles/glove_colors.lua).
+"""Glove colours for the fists (game/voxhack/mods/nhv_tiles/glove_colors.lua).
 
 Bare-handed, your fists take the colour of the gloves or gauntlets you wear:
 this averages each glove tile's picture in nhv_tiles.png (its coloured
@@ -11,7 +11,7 @@ import re
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TILES = os.path.join(HERE, "..", "game", "nethackvoxel", "mods", "nhv_tiles")
+TILES = os.path.join(HERE, "..", "game", "voxhack", "mods", "nhv_tiles")
 SHEET = os.path.join(TILES, "textures", "nhv_tiles.png")
 NAMES = os.path.join(TILES, "tilenames.lua")
 OUT = os.path.join(TILES, "glove_colors.lua")

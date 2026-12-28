@@ -1,6 +1,6 @@
 """Block editor data for the editor server (the Blocks tab).
 
-Reads and writes game/nethackvoxel/mods/nhv_blocks:
+Reads and writes game/voxhack/mods/nhv_blocks:
   blocks.json      the block definitions (see mods/nhv/custom_blocks.lua)
   textures/*.png   pictures uploaded for blocks (names start with "nhvb_")
 and serves the sprite sheet so a block can use one of its sprites.
@@ -12,7 +12,7 @@ import shutil
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
-MODS = os.path.join(ROOT, "game", "nethackvoxel", "mods")
+MODS = os.path.join(ROOT, "game", "voxhack", "mods")
 BLOCKS = os.path.join(MODS, "nhv_blocks")
 DATA = os.path.join(BLOCKS, "blocks.json")
 TEXTURES = os.path.join(BLOCKS, "textures")

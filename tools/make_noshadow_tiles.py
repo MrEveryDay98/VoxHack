@@ -35,7 +35,7 @@ from collections import Counter
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TEX = os.path.join(ROOT, "game", "nethackvoxel", "mods", "nhv_tiles", "textures")
+TEX = os.path.join(ROOT, "game", "voxhack", "mods", "nhv_tiles", "textures")
 SRC = os.path.join(TEX, "nhv_tiles.png")
 DST = os.path.join(TEX, "nhv_tiles_noshadow.png")
 OVERRIDES = os.path.join(ROOT, "tools", "noshadow_overrides.json")

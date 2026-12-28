@@ -22,7 +22,7 @@ import sys
 from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-MODS = os.path.join(ROOT, 'game', 'nethackvoxel', 'mods')
+MODS = os.path.join(ROOT, 'game', 'voxhack', 'mods')
 TILES = os.path.join(MODS, 'nhv_tiles')
 SHEET = os.path.join(TILES, 'textures', 'nhv_tiles.png')
 LUA = os.path.join(TILES, 'tilenames.lua')

@@ -2,7 +2,7 @@
 
     python tools/make_ui_textures.py
 
-Writes game/nethackvoxel/mods/nhv_tiles/textures/nhv_ui_*.png. They're
+Writes game/voxhack/mods/nhv_tiles/textures/nhv_ui_*.png. They're
 9-sliced (the borders keep their size, the middle stretches), and drawn
 with sharp pixels, so they're tiny.
 """
@@ -11,7 +11,7 @@ import os
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(os.path.dirname(HERE), "game", "nethackvoxel", "mods", "nhv_tiles", "textures")
+OUT = os.path.join(os.path.dirname(HERE), "game", "voxhack", "mods", "nhv_tiles", "textures")
 
 # the classic 16-colour PC palette
 BLACK = (0, 0, 0, 255)

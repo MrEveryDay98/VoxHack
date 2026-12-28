@@ -12,8 +12,8 @@ import os
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "..", "game", "nethackvoxel", "mods", "nhv", "textures")
-FONT = os.path.join(HERE, "..", "game", "nethackvoxel", "mods", "nhv", "fonts", "nhv_retro.ttf")
+OUT = os.path.join(HERE, "..", "game", "voxhack", "mods", "nhv", "textures")
+FONT = os.path.join(HERE, "..", "game", "voxhack", "mods", "nhv", "fonts", "nhv_retro.ttf")
 
 PX = 3            # pixels a degree
 W, H = 360 * PX, 48

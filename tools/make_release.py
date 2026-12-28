@@ -23,7 +23,7 @@ import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LUANTI = os.path.join(ROOT, "external", "luanti")
-GAME = os.path.join(ROOT, "game", "nethackvoxel")
+GAME = os.path.join(ROOT, "game", "voxhack")
 DIST = os.path.join(ROOT, "dist")
 TOP = "VoxHack"
 
@@ -39,7 +39,7 @@ LAUNCHERS = ["Play VoxHack.bat", "VoxHack Level Atlas.bat", "make_shortcut.ps1",
 # (renamed: in a release it's for starting over, not just testing)
 RESET = ("Reset NetHack Save (testing).bat", "Reset NetHack Save.bat")
 
-WORLD_MT = """gameid = nethackvoxel
+WORLD_MT = """gameid = voxhack
 backend = sqlite3
 player_backend = sqlite3
 auth_backend = sqlite3
@@ -148,7 +148,7 @@ def stage(out):
 	# the game
 	# (the title's Changelog reads the game's own copy: changelog.lua)
 	shutil.copy2(os.path.join(ROOT, "CHANGELOG.md"), os.path.join(GAME, "CHANGELOG.md"))
-	copytree(GAME, os.path.join(engine, "games", "nethackvoxel"),
+	copytree(GAME, os.path.join(engine, "games", "voxhack"),
 			lambda _d, names: [n for n in names if skip(n)])
 	for f in MOD_DATA:
 		src = os.path.join(LUANTI, "mod_data", "nhv", f)

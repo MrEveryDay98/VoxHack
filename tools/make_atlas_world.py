@@ -28,7 +28,7 @@ def main():
     if not os.path.isdir(world):
         os.makedirs(world)
         with open(os.path.join(world, "world.mt"), "w", encoding="utf-8") as f:
-            f.write("gameid = nethackvoxel\nbackend = sqlite3\nplayer_backend = sqlite3\n"
+            f.write("gameid = voxhack\nbackend = sqlite3\nplayer_backend = sqlite3\n"
                     "auth_backend = sqlite3\nmod_storage_backend = sqlite3\n")
         with open(os.path.join(world, "nhv_atlas"), "w", encoding="utf-8") as f:
             f.write("%d\n" % seed)

@@ -8,7 +8,7 @@ import os
 from PIL import Image, ImageFont, ImageDraw
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-NHV = os.path.join(ROOT, "game", "nethackvoxel", "mods", "nhv")
+NHV = os.path.join(ROOT, "game", "voxhack", "mods", "nhv")
 font = ImageFont.truetype(os.path.join(NHV, "fonts", "nhv_retro.ttf"), 14)
 for c in range(33, 127):
     for name, col in (("nhv_sf_%d.png", (255, 255, 255, 255)), ("nhv_sfs_%d.png", (40, 16, 0, 255))):

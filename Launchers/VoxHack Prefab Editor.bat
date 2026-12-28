@@ -8,7 +8,7 @@ rem (player names can't have spaces)
 set "NAME=%USERNAME: =_%"
 if not exist worlds\prefab_editor mkdir worlds\prefab_editor
 if not exist worlds\prefab_editor\world.mt (
-  echo gameid = nethackvoxel> worlds\prefab_editor\world.mt
+  echo gameid = voxhack> worlds\prefab_editor\world.mt
   echo backend = sqlite3>> worlds\prefab_editor\world.mt
   echo player_backend = sqlite3>> worlds\prefab_editor\world.mt
   echo auth_backend = sqlite3>> worlds\prefab_editor\world.mt

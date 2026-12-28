@@ -31,7 +31,7 @@ import subprocess
 from PIL import Image, ImageOps
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-MODS = os.path.join(ROOT, 'game', 'nethackvoxel', 'mods')
+MODS = os.path.join(ROOT, 'game', 'voxhack', 'mods')
 OUT = os.path.join(ROOT, 'dist', 'steam', 'achievements')
 CHOSEN = os.path.join(ROOT, 'steam', 'achievements.txt')
 # (Steam's limit until the game reaches its threshold: raise it then)

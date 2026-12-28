@@ -37,7 +37,7 @@ if exist "%WORLD%\world.mt" (
 )
 if not exist "%WORLD%" mkdir "%WORLD%"
 if not exist "%WORLD%\world.mt" (
-  echo gameid = nethackvoxel> "%WORLD%\world.mt"
+  echo gameid = voxhack> "%WORLD%\world.mt"
   echo backend = sqlite3>> "%WORLD%\world.mt"
   echo player_backend = sqlite3>> "%WORLD%\world.mt"
   echo auth_backend = sqlite3>> "%WORLD%\world.mt"

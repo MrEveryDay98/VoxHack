@@ -7,7 +7,7 @@ the fade covers (n of each 16 pixels), clear elsewhere.
 import os
 from PIL import Image
 
-OUT = os.path.join(os.path.dirname(__file__), '..', 'game', 'nethackvoxel', 'mods', 'nhv_tiles', 'textures')
+OUT = os.path.join(os.path.dirname(__file__), '..', 'game', 'voxhack', 'mods', 'nhv_tiles', 'textures')
 BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
 N = 128
 

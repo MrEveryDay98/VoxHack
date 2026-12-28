@@ -493,7 +493,7 @@ The PoC was built in five steps (engine commits 9e19025 to 535dad7). With `/nhvu
 ---
 
 ### Sources
-- **Audit:** every screen, setting and file:line reference above comes from reading `game/nethackvoxel/mods/nhv/*.lua` and `external/luanti/src` (client, gui, render, network, script).
+- **Audit:** every screen, setting and file:line reference above comes from reading `game/voxhack/mods/nhv/*.lua` and `external/luanti/src` (client, gui, render, network, script).
 - **Framework facts:**
   - RmlUi: https://github.com/mikke89/RmlUi and its releases and documentation (render interface, navigation properties);
   - Dear ImGui: https://github.com/ocornut/imgui;

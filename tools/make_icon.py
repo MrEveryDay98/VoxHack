@@ -13,7 +13,7 @@ import os
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, "game", "nethackvoxel", "mods", "nhv_tiles", "textures", "ICON.png")
+SRC = os.path.join(ROOT, "game", "voxhack", "mods", "nhv_tiles", "textures", "ICON.png")
 LUANTI = os.path.join(ROOT, "external", "luanti")
 WINDOW = os.path.join(LUANTI, "textures", "base", "pack", "nhv_icon.png")
 ICO = os.path.join(LUANTI, "misc", "voxhack-icon.ico")

@@ -1,6 +1,6 @@
 """Skies for the editor server (the Sky tab).
 
-Reads and writes game/nethackvoxel/mods/nhv_sky:
+Reads and writes game/voxhack/mods/nhv_sky:
   skies.json       the skies and which level gets which (see mods/nhv/sky.lua)
   textures/*.png   the layer pictures (uploaded ones' names start "nhv_sky_")
 """
@@ -11,10 +11,10 @@ import shutil
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
-SKY = os.path.join(ROOT, "game", "nethackvoxel", "mods", "nhv_sky")
+SKY = os.path.join(ROOT, "game", "voxhack", "mods", "nhv_sky")
 DATA = os.path.join(SKY, "skies.json")
 TEXTURES = os.path.join(SKY, "textures")
-TEMPLATES = os.path.join(ROOT, "game", "nethackvoxel", "mods", "nhv", "splev_templates.txt")
+TEMPLATES = os.path.join(ROOT, "game", "voxhack", "mods", "nhv", "splev_templates.txt")
 # NetHack's special levels (one .lua each)
 DAT = os.path.join(ROOT, "external", "nethack", "dat")
 

@@ -1,4 +1,4 @@
-"""Animated tiles' second frames (game/nethackvoxel/mods/nhv_tiles/anim_frames.lua).
+"""Animated tiles' second frames (game/voxhack/mods/nhv_tiles/anim_frames.lua).
 
 A fountain's water flips from side to side (nhv/mobs.lua): its second
 frame is the water (the picture's pure blue) mirrored, behind the rest of
@@ -18,7 +18,7 @@ import re
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TILES = os.path.join(HERE, "..", "game", "nethackvoxel", "mods", "nhv_tiles")
+TILES = os.path.join(HERE, "..", "game", "voxhack", "mods", "nhv_tiles")
 SHEET = os.path.join(TILES, "textures", "nhv_tiles.png")
 NAMES = os.path.join(TILES, "tilenames.lua")
 OUT = os.path.join(TILES, "anim_frames.lua")

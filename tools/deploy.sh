@@ -4,7 +4,7 @@
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 LUANTI=$ROOT/external/luanti
-GAME=$ROOT/game/nethackvoxel
+GAME=$ROOT/game/voxhack
 
 # 1. NetHack library + data
 [ -f "$ROOT/build/nhcore/build.ninja" ] || cmake -S "$ROOT/nhcore" -B "$ROOT/build/nhcore" -G Ninja -DCMAKE_BUILD_TYPE=Release
@@ -56,10 +56,10 @@ cp -r "$ROOT/build/nhcore/nhdata" "$GAME/mods/nhv/nhdata"
 if [ ! -e "$LUANTI/mod_data" ]; then
 	/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe -NoProfile -Command "New-Item -ItemType Junction -Path '$(cygpath -w "$LUANTI/mod_data")' -Target '$(cygpath -w "$ROOT/mod_data")'" > /dev/null
 fi
-if [ ! -e "$LUANTI/games/nethackvoxel" ]; then
-	/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe -NoProfile -Command "New-Item -ItemType Junction -Path '$(cygpath -w "$LUANTI/games/nethackvoxel")' -Target '$(cygpath -w "$GAME")'" > /dev/null
+if [ ! -e "$LUANTI/games/voxhack" ]; then
+	/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe -NoProfile -Command "New-Item -ItemType Junction -Path '$(cygpath -w "$LUANTI/games/voxhack")' -Target '$(cygpath -w "$GAME")'" > /dev/null
 fi
 mkdir -p "$LUANTI/worlds/nethack"
-[ -f "$LUANTI/worlds/nethack/world.mt" ] || printf 'gameid = nethackvoxel\nbackend = sqlite3\nplayer_backend = sqlite3\nauth_backend = sqlite3\nmod_storage_backend = sqlite3\n' > "$LUANTI/worlds/nethack/world.mt"
+[ -f "$LUANTI/worlds/nethack/world.mt" ] || printf 'gameid = voxhack\nbackend = sqlite3\nplayer_backend = sqlite3\nauth_backend = sqlite3\nmod_storage_backend = sqlite3\n' > "$LUANTI/worlds/nethack/world.mt"
 (cd "$LUANTI/build" && sh ../util/bundle_dlls.sh ../bin/luanti.exe ../bin/ > /dev/null)
 echo "deployed: $LUANTI/bin/luanti.exe --go --world worlds/nethack"

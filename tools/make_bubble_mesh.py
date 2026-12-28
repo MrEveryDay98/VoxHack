@@ -1,4 +1,4 @@
-"""Write game/nethackvoxel/mods/nhv/models/nhv_bubble.obj: a smooth sphere
+"""Write game/voxhack/mods/nhv/models/nhv_bubble.obj: a smooth sphere
 for the Plane of Water's air bubbles (nhv/bubbles.lua), with normals and
 texture coordinates.
 
@@ -11,7 +11,7 @@ import math
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-MODELS = os.path.join(HERE, "..", "game", "nethackvoxel", "mods", "nhv", "models")
+MODELS = os.path.join(HERE, "..", "game", "voxhack", "mods", "nhv", "models")
 OUT = os.path.join(MODELS, "nhv_bubble.obj")
 
 R = 5.0

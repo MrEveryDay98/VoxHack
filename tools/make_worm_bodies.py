@@ -1,4 +1,4 @@
-"""Worms' bodies (game/nethackvoxel/mods/nhv_tiles/worm_bodies.lua).
+"""Worms' bodies (game/voxhack/mods/nhv_tiles/worm_bodies.lua).
 
 Worms are drawn with bodies behind their heads (nhv/worms.lua): a row of
 the long worm tail's picture (its cell in nhv_tiles.png), facing you.
@@ -20,7 +20,7 @@ from collections import Counter
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TILES = os.path.join(HERE, "..", "game", "nethackvoxel", "mods", "nhv_tiles")
+TILES = os.path.join(HERE, "..", "game", "voxhack", "mods", "nhv_tiles")
 SHEET = os.path.join(TILES, "textures", "nhv_tiles.png")
 NAMES = os.path.join(TILES, "tilenames.lua")
 OUT = os.path.join(TILES, "worm_bodies.lua")

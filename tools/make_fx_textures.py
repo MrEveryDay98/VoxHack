@@ -2,7 +2,7 @@
 
     python tools/make_fx_textures.py
 
-Writes game/nethackvoxel/mods/nhv_effects/textures/nhvfx_{dot,spark,star,
+Writes game/voxhack/mods/nhv_effects/textures/nhvfx_{dot,spark,star,
 square,ring}.png: small white shapes (the effect's colour tints them),
 drawn with hard pixels to match the game.
 """
@@ -11,7 +11,7 @@ import os
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(os.path.dirname(HERE), "game", "nethackvoxel", "mods", "nhv_effects", "textures")
+OUT = os.path.join(os.path.dirname(HERE), "game", "voxhack", "mods", "nhv_effects", "textures")
 
 
 def draw(rows):

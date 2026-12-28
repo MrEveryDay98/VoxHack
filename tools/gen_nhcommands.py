@@ -1,4 +1,4 @@
-"""Write game/nethackvoxel/mods/nhv/nhcommands.lua: NetHack's commands (the
+"""Write game/voxhack/mods/nhv/nhcommands.lua: NetHack's commands (the
 F3 list) from its own command table (external/nethack/src/cmd.c,
 extcmdlist), with NetHack's own short descriptions and keys.
 
@@ -12,7 +12,7 @@ import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CMD_C = os.path.join(ROOT, "external", "nethack", "src", "cmd.c")
-OUT = os.path.join(ROOT, "game", "nethackvoxel", "mods", "nhv", "nhcommands.lua")
+OUT = os.path.join(ROOT, "game", "voxhack", "mods", "nhv", "nhcommands.lua")
 
 SKIP_FLAGS = ("WIZMODECMD", "INTERNALCMD", "MOVEMENTCMD")
 # (not in this build: no shell or suspend on Windows; no crash reports)

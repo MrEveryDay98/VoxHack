@@ -1,4 +1,4 @@
-"""Write game/nethackvoxel/mods/nhv/splev_templates.txt: the fixed regions of
+"""Write game/voxhack/mods/nhv/splev_templates.txt: the fixed regions of
 every special level variant (Minetown's town, the Oracle's centre, Medusa's
 island, Sokoban...), with their terrain, for the area prefab editor and for
 building those levels from area prefabs in the game.
@@ -29,7 +29,7 @@ import tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXE = os.path.join(ROOT, "build", "nhcore", "nhvtest.exe")
 DATA = os.path.join(ROOT, "build", "nhcore", "nhdata")
-OUT = os.path.join(ROOT, "game", "nethackvoxel", "mods", "nhv", "splev_templates.txt")
+OUT = os.path.join(ROOT, "game", "voxhack", "mods", "nhv", "splev_templates.txt")
 LEVELS_OUT = os.path.join(ROOT, "tools", "sound_editor", "splev_levels.txt")
 ROLES = ["archeologist", "barbarian", "caveman", "healer", "knight", "monk",
          "priest", "rogue", "ranger", "samurai", "tourist", "valkyrie", "wizard"]

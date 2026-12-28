@@ -1,6 +1,6 @@
 """Particle effects for the editor server (the Effects tab).
 
-Reads and writes game/nethackvoxel/mods/nhv_effects:
+Reads and writes game/voxhack/mods/nhv_effects:
   effects.json     the effects (see mods/nhv/effects.lua)
   textures/*.png   built-in particle pictures (nhvfx_dot, _spark, ...) and
                    uploaded ones (names start with "nhvfx_")
@@ -12,7 +12,7 @@ import shutil
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
-FX = os.path.join(ROOT, "game", "nethackvoxel", "mods", "nhv_effects")
+FX = os.path.join(ROOT, "game", "voxhack", "mods", "nhv_effects")
 DATA = os.path.join(FX, "effects.json")
 TEXTURES = os.path.join(FX, "textures")
 

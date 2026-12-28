@@ -13,7 +13,7 @@ import os
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-MOD = os.path.join(HERE, "..", "game", "nethackvoxel", "mods", "nhv")
+MOD = os.path.join(HERE, "..", "game", "voxhack", "mods", "nhv")
 COLOR = (255, 244, 200)
 SIDES = 32
 HEIGHT = 4.5             # nodes: the floor to the ceiling (walls are 4 high)

@@ -1,7 +1,7 @@
 """Local server for the VoxHack sound & voice editor.
 
 Serves the editor page and reads/writes the game's sound data in
-game/nethackvoxel/mods/nhv_sounds:
+game/voxhack/mods/nhv_sounds:
   config.json        hook -> sounds, music, voices, master volumes
   voice_cast.json    voice casting: each speaker's SAM voice, and per-line
                      SAM voices and texts
@@ -59,7 +59,7 @@ def fresh_blocks_api():
     return blocks_api
 
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
-MOD = os.path.join(ROOT, "game", "nethackvoxel", "mods", "nhv_sounds")
+MOD = os.path.join(ROOT, "game", "voxhack", "mods", "nhv_sounds")
 SOUNDS = os.path.join(MOD, "sounds")
 # deleted sounds go here (outside the game), not away for good
 SOUND_TRASH = os.path.join(ROOT, "editor_trash", "sounds")

@@ -14,7 +14,7 @@ import os
 from PIL import Image, ImageDraw
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "..", "game", "nethackvoxel", "mods", "nhv", "textures")
+OUT = os.path.join(HERE, "..", "game", "voxhack", "mods", "nhv", "textures")
 
 STEPS = 32
 SIZE = 24

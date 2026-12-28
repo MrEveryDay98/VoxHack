@@ -3,7 +3,7 @@
     python tools/make_pixel_font.py [in.bdf] [out.ttf]
 
 Default: NetHack's public-domain IBM PC font (external/nethack/win/X11/
-ibm.bdf, 8x14) -> game/nethackvoxel/mods/nhv/fonts/nhv_retro.ttf, the
+ibm.bdf, 8x14) -> game/voxhack/mods/nhv/fonts/nhv_retro.ttf, the
 "Retro" interface font. Each lit pixel becomes a square outline, so the
 font stays sharp at any whole multiple of its pixel height (14, 28, ...).
 No libraries needed: the TrueType tables are written by hand below.
@@ -15,7 +15,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 SRC = os.path.join(ROOT, "external", "nethack", "win", "X11", "ibm.bdf")
-DST = os.path.join(ROOT, "game", "nethackvoxel", "mods", "nhv", "fonts", "nhv_retro.ttf")
+DST = os.path.join(ROOT, "game", "voxhack", "mods", "nhv", "fonts", "nhv_retro.ttf")
 U = 128  # font units per pixel
 NAME = "NHV Retro"
 
