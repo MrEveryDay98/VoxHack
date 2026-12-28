@@ -1,5 +1,6 @@
--- Side bars (Options > Graphics > HUD layout "Side bars"; the setting
--- nhv_hud_layout = sidebars): the HUD round the view instead of over it,
+-- Side bars (Options > Graphics > HUD layout "Side bars", the default; the
+-- setting nhv_hud_layout, "overlay" without them): the HUD round the view
+-- instead of over it,
 -- an old dungeon crawler's screen - the view in the middle, a bar each side
 -- (the world under them hidden):
 --   left:  your portrait, your name under it (gold, centred), HP and Pw
@@ -56,7 +57,7 @@ end
 local HERE_LINES = 6       -- what's on the ground: its box's lines (with F)
 
 function sidebars.on()
-	return core.settings:get("nhv_hud_layout") == "sidebars"
+	return (core.settings:get("nhv_hud_layout") or "sidebars") == "sidebars"
 end
 
 -- The bars' words are in the small pixel font (the retro interface): the

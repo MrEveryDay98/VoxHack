@@ -31,7 +31,7 @@ NetHack 3.7, the classic roguelike, in first person. Walk the Mazes of Menace in
 
 **Built from NetHack's levels.** Every level is built in 3D from NetHack's own map, with special levels made by hand as places of their own.
 
-**Your kind of screen.** Play it sharp, or as an 800x600 retro screen in 16 or 256 colours, or with the whole world built of NetHack's own characters in ASCII mode. Raytraced light, shadows and an old dungeon-crawler HUD in brick side bars are there to turn on.
+**Your kind of screen.** Play it sharp, or as an 800x600 retro screen in 16 or 256 colours, or with the whole world built of NetHack's own characters in ASCII mode. The HUD sits in an old dungeon crawler's brick side bars, or over the view if you prefer. Raytraced light and shadows are there to turn on.
 
 **Mouse and keyboard play.** Throws, shots and spells go exactly where you aim, and what monsters throw at you can be dodged. Aim with the crosshair, act with a right-click wheel, and keep NetHack's command line one key away.
 
