@@ -86,6 +86,13 @@ function sidebars.bar_scale(player)
 	return info.size.y / vh * (tonumber(core.settings:get("nhv_sidebar_width")) or 1)
 end
 
+-- The bars' own font's size, in whole steps (it's a pixel font): the step
+-- nearest the bars' scale, but not one much bigger than it - up to a
+-- quarter wider still fits the bars (a 1080p window, maximized: 1.67 -> 2).
+local function bar_step(bar)
+	return math.max(1, math.floor(bar + 0.4))
+end
+
 -- the bars' words' size (a HUD text element's "size"): as big as retro
 -- mode's, scaled with the bars - not by the text size ({x = 0}: as ever).
 -- regular: in the regular font (the bars' HP and Pw), not the bars' own
@@ -101,7 +108,10 @@ function sidebars.text_size(player, regular)
 		-- bars' own one size whatever the text size)
 		local hud = tonumber(core.settings:get("hud_scaling")) or 1
 		local density = info.real_hud_scaling / math.max(0.01, hud)
-		return {x = bar / ((regular and nhv.theme.text_scale() or 1) * density), y = 0}
+		if not regular then
+			return {x = bar_step(bar) / density, y = 0}
+		end
+		return {x = bar / (nhv.theme.text_scale() * density), y = 0}
 	end
 	return {x = bar / (nhv.theme.text_scale() * info.real_hud_scaling), y = 0}
 end
@@ -148,7 +158,9 @@ function sidebars.geometry(player)
 	local line_h, char_w = text_metrics()
 	if bar then
 		if nhv.theme.retro() then
-			line_h, char_w = 11, 8 -- (the bars' own font, the small one)
+			-- (the bars' own font, the small one; its letters as wide as they
+			-- come out, a whole step of it)
+			line_h, char_w = 11, 8 * bar_step(bar) / bar
 		else
 			line_h, char_w = 18, 8.6
 		end
@@ -254,6 +266,22 @@ function sidebars.geometry(player)
 	end
 	g.k = real_k
 	return g
+end
+
+-- How many characters of the regular font (Text size) fit across the view,
+-- between the bars (nil: no bars)
+function sidebars.view_chars(player)
+	local g = sidebars.geometry(player)
+	if not g then
+		return nil
+	end
+	if nhv.theme.retro() and sidebars.bar_scale(player) then
+		local info = core.get_player_window_information(player:get_player_name())
+		local density = info.real_hud_scaling / math.max(0.01, tonumber(core.settings:get("hud_scaling")) or 1)
+		local px = 8 * math.max(1, math.floor(nhv.theme.text_scale() * density + 0.5))
+		return math.floor((info.size.x - 2 * g.w * g.k - 24) / px)
+	end
+	return math.floor((g.sw - 2 * g.w - 24) / g.char_w)
 end
 
 -- ---------------------------------------------------------------- drawing

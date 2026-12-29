@@ -236,6 +236,10 @@ function hotbar.refresh_layer(player, force)
 		player:hud_change(hud["label" .. k], "offset", {x = slot_x(k), y = pictured and Y + SLOT * 0.33 or Y + 2})
 	end
 	if hud.hint then
+		-- (too long to fit between the side bars at this text size: at 1x)
+		local most = nhv.sidebars and nhv.sidebars.view_chars(player)
+		local small = most and #HINTS[layer] > most
+		player:hud_change(hud.hint, "size", {x = small and 1 / nhv.theme.text_scale() or 0, y = 0})
 		player:hud_change(hud.hint, "text", HINTS[layer])
 	end
 end

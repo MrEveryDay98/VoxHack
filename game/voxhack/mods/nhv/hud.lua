@@ -331,8 +331,13 @@ function hud.info_text(h)
 	-- (the side bars: in the stats' columns under it)
 	local g = nhv.sidebars and nhv.sidebars.geometry(nhv.player.get())
 	if g then
-		return nhv.sidebars.columns({gold, ("AC:%d"):format(h.ac or 0),
-			("XL:%d/%d"):format(h.xlvl or 0, h.xp or 0)}, nhv.sidebars.stat_chars(g)), before, gold
+		local n = nhv.sidebars.stat_chars(g)
+		local ac, xl = ("AC:%d"):format(h.ac or 0), ("XL:%d/%d"):format(h.xlvl or 0, h.xp or 0)
+		local text = nhv.sidebars.columns({gold, ac, xl}, n)
+		if #text > n then -- (no room for the points: the level alone)
+			text = nhv.sidebars.columns({gold, ac, ("XL:%d"):format(h.xlvl or 0)}, n)
+		end
+		return text, before, gold
 	end
 	return before .. gold .. ("   AC:%d   XL:%d/%d"):format(h.ac or 0, h.xlvl or 0, h.xp or 0),
 		before, gold
@@ -481,8 +486,8 @@ local function update_messages(player)
 		or (nhv.title and nhv.title.open) or (nhv.screens.any_modal() and not nhv.ui.open)
 	if not covered then
 		-- (with the side bars: wrapped to the view between them)
-		local g = nhv.sidebars and nhv.sidebars.geometry(player)
-		local most = g and math.max(20, math.floor((g.sw - 2 * g.w - 24) / g.char_w))
+		local most = nhv.sidebars and nhv.sidebars.view_chars(player)
+		most = most and math.max(20, most)
 		for _, m in ipairs(hud.messages) do
 			lines[#lines + 1] = most and wrap(m.text, most) or m.text
 		end

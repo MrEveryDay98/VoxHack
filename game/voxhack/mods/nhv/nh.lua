@@ -61,7 +61,9 @@ end
 
 -- (the player's own choices come from the pause menu > NetHack Options, nhopts.lua)
 nh.OPTIONS = table.concat({
-	"OPTIONS=!legacy,!splash_screen,!rest_on_space", -- (tutorial: nhopts)
+	-- (!tutorial: NetHack doesn't ask new characters "Do you want a
+	-- tutorial?" - turned off until the tutorial works again)
+	"OPTIONS=!legacy,!splash_screen,!rest_on_space,!tutorial",
 	"OPTIONS=time,showexp,!mention_walls,suppress_alert:3.4.3,voices",
 	-- (the Rogue level's symbols and colours, as Epyx's Rogue had them:
 	-- VoxHack draws that level as text - ascii.lua)

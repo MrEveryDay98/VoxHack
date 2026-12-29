@@ -123,6 +123,24 @@ local function scene_screen(w, h)
 		.. theme.styles():gsub("bgcolor%[[^%]]*%]", ""):gsub("background9%[[^%]]*%]", "")
 end
 
+-- a line of n characters under the menu: "" if it fits across it at this
+-- text size, else the tag for the pixel font at 1x (a small window: the
+-- menu's units don't shrink below 53 pixels, nor grow past 6% of its height)
+local function line_size(player, n)
+	local info = core.get_player_window_information(player:get_player_name())
+	if not theme.retro() or not (info and info.size and info.real_gui_scaling) then
+		return ""
+	end
+	local gui = tonumber(core.settings:get("gui_scaling")) or 1
+	local density = info.real_gui_scaling / math.max(0.01, gui)
+	local unit = math.max(0.06 * math.min(info.size.x, info.size.y), 53.3 * info.real_gui_scaling)
+	if n * 8 * theme.text_scale() * density + 56 <= 15.2 * unit then
+		return ""
+	end
+	-- (hypertext sizes: 16 is the text size it has now)
+	return (" size=%d"):format(math.floor(16 / theme.text_scale() + 0.5))
+end
+
 function title.formspec(player, black)
 	local saved = title.saved_character(player)
 	-- (see-through: the Astral sky behind it - showroom.lua; Esc doesn't
@@ -174,17 +192,17 @@ function title.formspec(player, black)
 		return table.concat(fs)
 	end
 	-- (and what's new in it, and before: changelog.lua)
-	fs[#fs + 1] = ("hypertext[0.4,9.35;12,0.55;version;%s]"):format(E(("<global valign=middle color=%s>"
+	fs[#fs + 1] = ("hypertext[0.4,9.35;15.2,0.55;version;%s]"):format(E(("<global valign=middle color=%s%s>"
 		.. "<tag name=action color=#78C8FF hovercolor=#FFFFFF>%s - based on NetHack 3.7   "
 		.. "<action name=changelog>Changelog</action>"):format(theme.retro() and "#55FFFF" or "#A0A0A0",
-		title.VERSION)))
+		line_size(player, #title.VERSION + 35), title.VERSION)))
 	-- a newer release out (update.lua): say so, with a link to get it
 	local upd = nhv.update and nhv.update.available
 	if upd then
 		fs[#fs + 1] = ("hypertext[0.4,8.75;15.2,0.75;update;%s]"):format(E(
-			("<global valign=middle color=#FFD25A><tag name=action color=#78C8FF hovercolor=#FFFFFF>"
+			("<global valign=middle color=#FFD25A%s><tag name=action color=#78C8FF hovercolor=#FFFFFF>"
 			.. "A new version is available: <b>%s</b>   "
-			.. "<action name=get url=%s>Download it from GitHub</action>"):format(upd.tag, upd.url)))
+			.. "<action name=get url=%s>Download it from GitHub</action>"):format(line_size(player, #upd.tag + 54), upd.tag, upd.url)))
 	end
 	return table.concat(fs)
 end

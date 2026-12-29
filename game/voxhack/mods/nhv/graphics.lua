@@ -180,7 +180,7 @@ function graphics.formspec()
 	else
 		add(row(y, "HUD size", "hud", labels(HUD), pick(HUD, "hud_scaling", 1)))
 		add(row(y, "Menu size", "menu", labels(MENU), pick(MENU, "gui_scaling", 1)))
-		add(row(y, "Text size", "text", labels(text_list()), pick(text_list(), "nhv_text_scale", 1)))
+		add(row(y, "Text size", "text", labels(text_list()), pick(text_list(), "nhv_text_scale", theme.default_text_scale())))
 		add(row(y, "Map size", "map", labels(MAP), pick(MAP, "nhv_map_scale", 3)))
 		-- (the side bars have a size of their own: sidebars.bar_scale)
 		if nhv.sidebars and nhv.sidebars.on() then
@@ -302,7 +302,9 @@ end
 local function window_sizes()
 	local saved = (core.settings:get("nhv_sizes_window") or ""):split("|", true)
 	for i, setting in ipairs(SIZES) do
-		if saved[i] and saved[i] ~= "" then
+		if saved[i] == "" then
+			core.settings:remove(setting) -- (never set: its default again, not retro mode's)
+		elseif saved[i] then
 			core.settings:set(setting, saved[i])
 		end
 	end
@@ -401,7 +403,7 @@ nhv.screens.on({"", "nhv:graphics"}, function(player, formname, fields)
 		changed = true
 	end
 	-- (the text size list differs between styles: skip it on a style change)
-	if not restyled and set_num(text_list(), fields.text, "nhv_text_scale", 1) then
+	if not restyled and set_num(text_list(), fields.text, "nhv_text_scale", theme.default_text_scale()) then
 		theme.apply(player)
 		changed, reshow = true, true
 	end

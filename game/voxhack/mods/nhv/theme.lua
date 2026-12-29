@@ -102,8 +102,13 @@ end
 -- Text size multiplies the font size: whole steps only with the pixel font.
 local MODERN_PX = 16 -- Luanti's default font size
 
+-- Its default: 2x with the pixel font, Luanti's own font as it is.
+function theme.default_text_scale()
+	return theme.retro() and 2 or 1
+end
+
 function theme.text_scale()
-	local k = tonumber(core.settings:get("nhv_text_scale")) or 1
+	local k = tonumber(core.settings:get("nhv_text_scale")) or theme.default_text_scale()
 	if theme.retro() then
 		return math.max(1, math.floor(k + 0.01))
 	end
