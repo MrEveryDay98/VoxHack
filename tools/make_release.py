@@ -48,6 +48,7 @@ mod_storage_backend = sqlite3
 
 CONF = """# VoxHack settings. The game adds to this as you change its options
 # (Inventory > Graphics / NetHack options).
+fullscreen = true
 window_maximized = true
 fov = 90
 tone_mapping = false
