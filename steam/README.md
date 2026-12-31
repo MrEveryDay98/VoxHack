@@ -4,17 +4,26 @@ What's ready, what only you can do, and in which order. The store page text
 is in [STORE_PAGE.md](STORE_PAGE.md). Valve's rules below were read on
 2026-12-27 from partner.steamgames.com/doc.
 
-**The plan:** free on Steam, in Early Access; also free on GitHub and itch.io.
+**The plan** (2026-12-31): VoxHack 1.0, US$4.99 on Steam, a normal release; the same game
+stays free on GitHub and itch.io.
 
 ## 0. Decide first (blockers)
 
-- **Free, so it must be created free:** tick "This is a free product" when
-  you create the app. No price to set, nothing sold in it.
-- **Early Access is allowed.** Valve's rule is that it may cost no more on
-  Steam than anywhere else, which free doesn't. It asks for a gameplay
-  trailer at the least, and no promises about what will come. (It can be
-  released as a normal game instead; once it has been, there's no going back
-  to Early Access.)
+- **Not Early Access.** Valve: an Early Access game may cost no more on Steam
+  than on any other service or website, and VoxHack is free elsewhere. The
+  rule is in the Early Access pages only (none like it was found in the
+  pricing or release pages), so it goes out as 1.0, and the store page says
+  plainly to expect bugs. (Read the Steam Distribution Agreement for a price
+  clause: it isn't public.) Once released there's no going back to Early Access.
+- **The app was set up free, in Early Access: change both** before the store
+  page goes to review (section 4). Valve's pages don't say how an unreleased
+  app goes from free to paid; if Steamworks offers no price to set, ask
+  through the partner support form.
+- **Selling NetHack.** Its licence lets you charge "for the physical act of
+  transferring a copy"; the game stays licensed to everyone at no charge, so
+  a buyer may share it on freely, and the complete source has to come with it
+  (it does: `source/` in the build). The remaining risk is accepted
+  (2026-12-31).
 - **No link in the store text.** Valve allows no links to other websites in
   the descriptions or pictures, not even an address written out. The project's
   site goes in the **website field** (Store Page Editor > Basic Info):
@@ -49,8 +58,8 @@ met whether or not Steam counts as commercial.
 1. Sign up at https://partner.steamgames.com/ (Steam Direct).
 2. Fill in the company or personal info, the **tax interview** and **bank
    details**, and verify your identity.
-3. Pay the **Steam Direct fee** (US$100 per game; paid back only once a
-   game makes US$1,000, so not for a free one).
+3. Pay the **Steam Direct fee** (US$100 per game; paid back once the
+   game makes US$1,000).
 4. New developers wait **21 days** after paying before they can release.
    Use the time for the store page and builds.
 
@@ -165,9 +174,11 @@ Then in Steamworks > SteamPipe > Builds, set the new build live on the
 
 - Store page: descriptions, tags, system requirements, content survey, and
   the **AI section** (what players see or hear that AI made; a draft answer is
-  in STORE_PAGE.md - check it, the statement is yours), and the **Early Access
-  questions**.
-- **Price:** none (a free product).
+  in STORE_PAGE.md - check it, the statement is yours).
+- **Not free, not Early Access:** turn both off in the store page's settings, and
+  take the genres and tags out.
+- **Price:** US$4.99, with Steam's suggested prices for other currencies. Valve
+  reviews a proposed price, usually in one or two business days.
 - Art, in `dist/steam-art` (only the game's art and name on capsules: no
   quotes, awards or prices):
 
@@ -184,7 +195,7 @@ Then in Steamworks > SteamPipe > Builds, set the new build live on the
 | App icon | 184 x 184 JPG | `community_icon_184x184.jpg` | ready |
 | Shortcut icon | 256 x 256 PNG | `shortcut_icon_256x256.png` | ready |
 | Screenshots (at least 5) | 1920 x 1080 | `screenshots/` | the right size, but **retake them**: old versions, and test characters show in some |
-| Trailer (Early Access needs one, of the game being played) | 1080p mp4 | - | **to make** |
+| Trailer (of the game being played) | 1080p mp4 | - | **to make** |
 
 - Submit the store page for review at least 7 business days before you want it
   up (a review takes 1 to 5 days), then mark it **Coming Soon**: it must be
