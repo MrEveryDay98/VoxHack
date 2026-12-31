@@ -1,19 +1,21 @@
-"""SAM voices for the VoxHack Editor.
+"""Live voices for the VoxHack Editor.
 
-Speakers ticked "Speak live with SAM" in Voice casting are voiced by SAM
-(Software Automatic Mouth, 1982), which is built into the game's engine:
-it reads each line's real text as it happens, so nothing is recorded here.
-The editor sets each speaker's SAM voice, edits the pronunciation dictionary
-(mods/nhv_sounds/sam_dictionary.txt) and previews with build/sam/samtool.exe
-(made by tools/deploy.sh from the engine's own SAM code, so a preview
-sounds as the game will).
+Speakers ticked "Speak live" in Voice casting are voiced by Tinmouth, the
+speech synthesizer built into the game's engine (external/luanti/lib/
+tinmouth): it reads each line's real text as it happens, so nothing is
+recorded here. The editor sets each speaker's voice, edits the pronunciation
+dictionary (mods/nhv_sounds/pronunciation.txt) and previews with
+build/voice/voicetool.exe (made by tools/deploy.sh from the engine's own
+voice code, so a preview sounds as the game will).
 
 voice_cast.json:
-  speakers: {name: {"sam": {live, voice, speed, pitch, throat, mouth, sing,
-             volume, smooth, tone, variation, female, size,
+  crush:    0-10, how rough every voice is
+  speakers: {name: {"tin": {live, voice, pitch (Hz), speed, mouth, throat,
+             intonation, breath, wobble (percent), bright, hiss (-100-100),
+             volume, variation, female (percent higher), size,
              effects: [{type, <param>: value, off}]}}}
-  lines:    {id: {cast (voiced as another speaker), sam_voice (one of
-             SAM's named voices), sam_text (what SAM reads instead of the
+  lines:    {id: {cast (voiced as another speaker), voice (one of the named
+             voices), mood (moods.json), say (what's said instead of the
              game's text; may hold {PHONEMES})}}
 """
 import json
@@ -24,25 +26,24 @@ import wave
 
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 SAMPLE_TEXT = "Hello, adventurer! Welcome to the Dungeons of Doom. Mind the floating eye."
-DEFAULT_CAST = {"version": 3, "speakers": {}, "lines": {}}
+DEFAULT_CAST = {"version": 4, "crush": 4, "speakers": {}, "lines": {}}
 
-# the classic voices from SAM's manual (sound.lua has the same list)
-SAM_VOICES = {
-    "SAM": {"speed": 72, "pitch": 64, "throat": 128, "mouth": 128},
-    "Elf": {"speed": 72, "pitch": 64, "throat": 110, "mouth": 160},
-    "Little Robot": {"speed": 92, "pitch": 60, "throat": 190, "mouth": 190},
-    "Stuffy Guy": {"speed": 82, "pitch": 72, "throat": 110, "mouth": 105},
-    "Little Old Lady": {"speed": 82, "pitch": 32, "throat": 145, "mouth": 145},
-    "Extra-Terrestrial": {"speed": 100, "pitch": 64, "throat": 150, "mouth": 200},
+# the voices to start from (sound.lua has the same list)
+PRESETS = {
+    "Tinmouth": {"pitch": 110, "speed": 100, "mouth": 100, "throat": 100, "intonation": 100, "breath": 30, "wobble": 100},
+    "Robot": {"pitch": 100, "speed": 100, "mouth": 100, "throat": 100, "intonation": 0, "breath": 0, "wobble": 0},
+    "Tiny": {"pitch": 230, "speed": 115, "mouth": 125, "throat": 120, "intonation": 140, "breath": 40, "wobble": 120},
+    "Giant": {"pitch": 62, "speed": 80, "mouth": 80, "throat": 85, "intonation": 70, "breath": 50, "wobble": 80},
+    "Alien": {"pitch": 170, "speed": 130, "mouth": 140, "throat": 72, "intonation": 200, "breath": 10, "wobble": 200},
 }
-KEYS = ("speed", "pitch", "throat", "mouth")
+KEYS = ("pitch", "speed", "mouth", "throat", "intonation", "breath", "wobble")
 
 
 def _p(key, label, lo, hi, step, default, unit=""):
     return {"key": key, "label": label, "min": lo, "max": hi, "step": step, "default": default, "unit": unit}
 
 
-# Effects after SAM speaks, applied in order by the engine (sam_speech.cpp
+# Effects on the voice, applied in order by the engine (voice_speech.cpp
 # has the same names, parameters, ranges and defaults).
 EFFECTS = {
     "echo": {"name": "Echo", "tip": "Distinct repeats: a cave, a well, a voice from far off.",
@@ -105,8 +106,8 @@ def effect_chain(effects):
     return "/".join(out)
 
 
-def _clamp(v):
-    return max(1, min(255, int(round(v))))
+def _clamp(v, lo, hi):
+    return max(lo, min(hi, int(float(v) + 0.5)))
 
 
 def monster_dice(m_id):
@@ -120,62 +121,46 @@ def monster_dice(m_id):
     return out
 
 
-# the highest SAM says cleanly: a female's or a mood's raise goes no higher
-# (a speaker tuned higher keeps its own) - sound.lua's SAM_HIGHEST
-SAM_HIGHEST = 30
+def settings_for(tin, m_id=0, female=False, moods=None, crush=0):
+    """A speaker's voice as the game works it out (sound.lua's
+    voice_settings) for a monster (m_id) of that speaker - its variation,
+    and higher if female - and the line's mood (tin["mood"], one of moods:
+    moods.json), as the fields of the game's "nhv_tin:FIELDS|text"."""
+    tin = tin or {}
+    base = PRESETS.get(tin.get("voice") or "", PRESETS["Tinmouth"])
 
-
-def settings_for(sam, m_id=0, female=False, moods=None):
-    """A speaker's SAM settings as the game works them out for a monster
-    (m_id) of that speaker: its variation, and higher if female; and the
-    line's mood (sam["mood"], one of moods: moods.json) as sound.lua has it."""
-    sam = sam or {}
-    base = SAM_VOICES.get(sam.get("voice") or "SAM", SAM_VOICES["SAM"])
-    st = {}
-    for k in KEYS:
+    def num(key, default):
         try:
-            st[k] = float(sam.get(k, base[k]))
+            return float(tin.get(key, default))
         except (TypeError, ValueError):
-            st[k] = base[k]
-    own_pitch = st["pitch"]
+            return float(default)
+    st = {k: num(k, base[k]) for k in KEYS}
     if m_id:
-        var = float(sam.get("variation", 25) or 0) / 100
+        var = num("variation", 25) / 100
         d1, d2, d3, d4 = monster_dice(m_id)
-        st["pitch"] += d1 * var * 14
-        st["speed"] += d2 * var * 10
-        st["throat"] += d3 * var * 24
-        st["mouth"] += d4 * var * 24
+        st["pitch"] *= 1 - d1 * var * 0.2
+        st["speed"] *= 1 - d2 * var * 0.14
+        st["throat"] *= 1 + d3 * var * 0.12
+        st["mouth"] *= 1 + d4 * var * 0.12
     if female:
-        st["pitch"] -= float(sam.get("female", 12) or 0)
-    st = {k: _clamp(v) for k, v in st.items()}
-    st.update(sing=bool(sam.get("sing")), smooth=bool(sam.get("smooth")), hifi=bool(sam.get("hifi")),
-              tuning={k: int(sam.get(k, 100) or 0) for k in HIFI_TUNING},
-              tone=sam.get("tone") is not False,
-              effects=effect_chain(sam.get("effects")))
-    mood = (moods or {}).get(sam.get("mood") or "")
-    if isinstance(mood, dict):
-        st["speed"] = _clamp(st["speed"] * float(mood.get("speed", 1)))
-        st["pitch"] = _clamp(st["pitch"] + float(mood.get("pitch", 0)))
-        # (more: from at least as made; less: the speaker's own, less - sound.lua)
-        pct = {k: float(mood.get(k, 100)) for k in st["tuning"]}
-        st["tuning"] = {k: int((max(v, 100) if pct[k] > 100 else v) * pct[k] / 100 + 0.5)
-                        for k, v in st["tuning"].items()}
-        st.update(hifi=True, smooth=False, whisper=bool(mood.get("whisper")))
-    st["pitch"] = _clamp(max(st["pitch"], min(SAM_HIGHEST, own_pitch)))
-    return st
+        st["pitch"] *= 1 + num("female", 25) / 100
+    mood = (moods or {}).get(tin.get("mood") or "") or {}
+    fields = [_clamp(st["pitch"], 40, 400), _clamp(st["speed"], 40, 250),
+              _clamp(st["mouth"], 60, 150), _clamp(st["throat"], 60, 150),
+              _clamp(st["intonation"], 0, 200), _clamp(st["breath"], 0, 100), _clamp(st["wobble"], 0, 200),
+              _clamp(crush, 0, 10), int(num("bright", 0)), int(num("hiss", 0)),
+              mood.get("emotion", ""), _clamp(mood.get("amount", 100), 0, 200), effect_chain(tin.get("effects"))]
+    return ",".join(str(f) for f in fields)
 
-
-# hi-fi's tuning (percent, 100 as made): the voice casting's sliders, samtool's flags
-HIFI_TUNING = ("bright", "breath", "movement", "hiss")
 
 class Voices:
     def __init__(self, root, mod):
         self.mod = mod
         self.cast_path = os.path.join(mod, "voice_cast.json")
-        self.dict_path = os.path.join(mod, "sam_dictionary.txt")
-        self.tool = os.path.join(root, "build", "sam", "samtool.exe")
+        self.dict_path = os.path.join(mod, "pronunciation.txt")
+        self.tool = os.path.join(root, "build", "voice", "voicetool.exe")
         self.work = os.path.join(root, "voice_work")
-        self.sample_path = os.path.join(self.work, "sam_sample.wav")
+        self.sample_path = os.path.join(self.work, "voice_sample.wav")
 
     # -- files
     def load_cast(self):
@@ -201,7 +186,7 @@ class Voices:
             f.write(text)
         os.replace(tmp, self.dict_path)
 
-    # -- SAM
+    # -- the voice
     def moods(self):
         """moods.json: a line's moods (as the game has them)"""
         try:
@@ -213,36 +198,29 @@ class Voices:
     def installed(self):
         return os.path.exists(self.tool)
 
-    def _run(self, st, text, extra):
+    def _run(self, fields, text, extra):
         if not self.installed():
-            raise RuntimeError("SAM's preview tool isn't built: run tools/deploy.sh (it makes build/sam/samtool.exe)")
-        args = [self.tool, "--dict", self.dict_path] + [x for k in KEYS for x in ("--" + k, str(st[k]))]
-        args += (["--sing"] if st.get("sing") else []) + (["--smooth"] if st.get("smooth") else [])
-        if st.get("hifi"):
-            args += ["--hifi"] + [x for k, v in st.get("tuning", {}).items() for x in ("--" + k, str(v))]
-        args += ["--whisper"] if st.get("whisper") else []
-        args += [] if st.get("tone", True) else ["--no-tone"]
-        args += ["--fx", st["effects"]] if st.get("effects") else []
-        r = subprocess.run(args + extra, input=text.encode("utf-8"), capture_output=True,
-                           creationflags=NO_WINDOW, timeout=60)
-        return r
+            raise RuntimeError("The preview tool isn't built: run tools/deploy.sh (it makes build/voice/voicetool.exe)")
+        return subprocess.run([self.tool, "--dict", self.dict_path, "--voice", fields] + extra,
+                              input=text.encode("utf-8"), capture_output=True, creationflags=NO_WINDOW, timeout=60)
 
-    def phonemes(self, sam, text):
-        r = self._run(settings_for(sam), text or SAMPLE_TEXT, ["--phonemes"])
+    def phonemes(self, text):
+        r = self._run("", text or SAMPLE_TEXT, ["--phonemes"])
         return [p for p in r.stdout.decode("utf-8", "replace").splitlines() if p.strip()]
 
-    def sample(self, sam, text, variety=False, female=False):
-        """SAM reading text (or a sample line) as the game would, into
-        voice_work/sam_sample.wav; variety: three different monsters of
+    def sample(self, tin, text, variety=False, female=False):
+        """The text (or a sample line) said as the game would, into
+        voice_work/voice_sample.wav; variety: three different monsters of
         this speaker, one after another."""
         os.makedirs(self.work, exist_ok=True)
         ids = [101, 2023, 30307] if variety else [0]
+        crush = self.load_cast().get("crush", 0)
         frames = b""
         for i, m_id in enumerate(ids):
             part = self.sample_path + ".part"
-            r = self._run(settings_for(sam, m_id, female, self.moods()), text or SAMPLE_TEXT, ["--wav", part])
+            r = self._run(settings_for(tin, m_id, female, self.moods(), crush), text or SAMPLE_TEXT, ["--wav", part])
             if r.returncode or not os.path.exists(part):
-                raise ValueError("SAM couldn't say that")
+                raise ValueError("The voice couldn't say that")
             with wave.open(part, "rb") as w:
                 frames += w.readframes(w.getnframes())
             os.remove(part)

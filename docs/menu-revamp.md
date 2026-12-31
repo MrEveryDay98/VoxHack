@@ -386,7 +386,7 @@ A line at the top lists what Retro mode takes over: menu, HUD, text and map size
 
 | Rows |
 |---|
-| Volume (main) · Music · Effects · Voices *(the three part volumes are new)* · Mute (M) *(main volume and mute come from the stock Sound Volume dialog)* · Voice kind (today "Voices": SAM / animalese / beeps / off) · Prologue and intro voices |
+| Volume (main) · Music · Effects · Voices *(the three part volumes are new)* · Mute (M) *(main volume and mute come from the stock Sound Volume dialog)* · Voice kind (today "Voices": Tinmouth / animalese / beeps / off) · Prologue and intro voices |
 
 The part volumes multiply the main volume. They're applied in `sound.lua`, on top of the mix levels set in the VoxHack Editor (`sound.cfg.master`: effects, music, voices), so the player's sliders never change the designed mix. A change also adjusts sounds that are already playing. *(Decided 2026-12-14.)*
 

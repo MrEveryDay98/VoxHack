@@ -135,30 +135,31 @@ All sprites and tile textures come from one sprite sheet:
   (`catalog/dialogue.json`), ready for voice acting.
 - **Sound library folders:** sounds can sit in folders under `sounds/` (the game loads them all).
   Whole folders can be imported. Names stay unique across folders because Luanti needs that.
-- **Voices: SAM, live (Voice casting tab).** Speakers ticked "Speak live with SAM" are voiced in
-  the game by SAM (Software Automatic Mouth, 1982), built into the engine. Nothing is recorded:
-  `sound.lua` plays a sound named
-  `nhv_sam:<speed>,<pitch>,<throat>,<mouth>,<sing>,<phonetic>,<smooth>,<tone>,<effects>|<text>` with the
-  line's real text (names, gods...), and the client synthesizes it (`sam_voice.cpp`).
-  - `sam_speech.cpp` (shared by the engine and the editor's `build/sam/samtool.exe`, so
-    previews match): the pronunciation dictionary (`mods/nhv_sounds/sam_dictionary.txt`,
-    "word = respelling" or "word = {PHONEMES}", setting `nhv_sam_dict`), numbers and symbols as
-    words, `{PHONEMES}` written into a text, pieces short enough for SAM's buffers, quicker and
-    higher exclamations, 4 ms fades between pieces, optional smoothing (DC removed, highs above
-    ~3.5 kHz rolled off), and each speaker's effects chain, applied live in order
+- **Voices: Tinmouth, live (Voice casting tab).** Speakers ticked "Speak live" are voiced in
+  the game by Tinmouth (CC0, github.com/MrEveryDay98/tinmouth), built into the engine. Nothing is
+  recorded: `sound.lua` plays a sound named
+  `nhv_tin:<pitch>,<speed>,<mouth>,<throat>,<intonation>,<breath>,<wobble>,<crush>,<bright>,<hiss>,<emotion>,<amount>,<effects>|<text>`
+  with the line's real text (names, gods...), and the client synthesizes it (`voice_synth.cpp`).
+  - `voice_speech.cpp` (shared by the engine and the editor's `build/voice/voicetool.exe`, so
+    previews match): the pronunciation dictionary (`mods/nhv_sounds/pronunciation.txt`,
+    "word = respelling" or "word = {ARPAbet phonemes}", setting `nhv_voice_dict`), loudness, and
+    each speaker's effects chain, applied live in order
     ("echo:delay=250:decay=0.4/reverb:room=60:mix=35"): echo, reverb, chorus, vibrato, tremolo,
     distortion, bitcrusher, robot (ring modulation), low-pass, high-pass, volume. The editor
-    lists them (samvoice.EFFECTS, with presets: Cave, Great hall, Radio, Ghost, Divine...).
-  - Per speaker: a classic SAM voice or custom speed, pitch, throat and mouth; volume; sing
-    mode; Authentic or Smoothed sound; Variation (each monster of the kind its own voice, steady
-    per monster id); Female voice (how much higher); size (NetHack size class sets the playback
-    pitch: big monsters deeper). Per line: another SAM voice, or its own SAM text.
+    lists them (voicecast.EFFECTS, with presets: Cave, Great hall, Radio, Ghost, Divine...).
+  - Per speaker: a named voice (Tinmouth, Robot, Tiny, Giant, Alien) or custom pitch, speed,
+    mouth, throat, intonation, breath, wobble, brightness and hiss; volume; Variation (each
+    monster of the kind its own voice, steady per monster id); Female voice (how much higher);
+    size (NetHack size class sets the playback pitch: big monsters deeper). Per line: another
+    voice, a mood (`moods.json`: Tinmouth's emotions), or its own spoken text. One bitcrush for
+    every voice (`crush` in `voice_cast.json`).
+  - Tinmouth is one header in `external/luanti/lib/tinmouth` (VOXHACK.md says which version).
+    It replaced SAM on 2026-12-31; demos recorded before that still name SAM's voices, and the
+    engine says those lines with Tinmouth.
   - Quest messages are collected and read whole. Spoken lines are matched to the dialogue
     catalog by the most specific pattern; lines that are nearly all placeholders are never
     matched.
-  - SAM's C source (Sebastian Macke's port, no licence; included knowingly) is in
-    `external/luanti/lib/sam`; `sam_unity.c` builds it in with its globals renamed.
-  - Recordings uploaded onto lines (`config.json` voices) still play for speakers SAM doesn't voice.
+  - Recordings uploaded onto lines (`config.json` voices) still play for speakers not voiced live.
 - **Positional sound:** NetHack's sound calls that know where they happen use `SoundeffectAt` /
   `SoundeffectMon` / `NHV_HOOK_AT` / `NHV_HOOK_MON` (nhvhooks.h; 136 call sites: monster noises,
   eating, spells, zaps, doors, deaths, hits, drawbridges, boulders, explosions...). The effect

@@ -1,65 +1,71 @@
 {
- "version": 3,
+ "version": 4,
+ "crush": 4,
  "speakers": {
   "Shopkeeper": {
-   "sam": {
-    "voice": "Stuffy Guy",
-    "sing": false,
-    "volume": 100,
-    "speed": 56,
-    "pitch": 42,
-    "throat": 112,
-    "mouth": 187,
+   "tin": {
+    "voice": "Tinmouth",
     "live": true,
+    "volume": 100,
+    "pitch": 151,
+    "speed": 129,
+    "mouth": 126,
+    "throat": 92,
+    "intonation": 173,
+    "breath": 30,
+    "wobble": 100,
+    "bright": -28,
+    "hiss": -40,
     "variation": 0,
-    "smooth": false,
-    "female": 0,
-    "hifi": true,
-    "breath": 100,
-    "hiss": 60,
-    "movement": 300,
-    "bright": 60
+    "female": 0
    }
   },
   "Quest (Rog)": {
-   "sam": {
-    "voice": "SAM",
-    "sing": false,
-    "volume": 100,
-    "speed": 72,
-    "pitch": 64,
-    "throat": 128,
-    "mouth": 128,
+   "tin": {
+    "voice": "Tinmouth",
     "live": true,
-    "smooth": false,
-    "hifi": true
+    "volume": 100,
+    "pitch": 110,
+    "speed": 100,
+    "mouth": 100,
+    "throat": 100,
+    "intonation": 100,
+    "breath": 30,
+    "wobble": 100,
+    "bright": 0,
+    "hiss": 0
    }
   },
   "Quest (Pri)": {
-   "sam": {
-    "voice": "SAM",
-    "sing": false,
-    "volume": 100,
-    "speed": 72,
-    "pitch": 64,
-    "throat": 128,
-    "mouth": 128,
+   "tin": {
+    "voice": "Tinmouth",
     "live": true,
-    "smooth": false,
-    "hifi": true
+    "volume": 100,
+    "pitch": 110,
+    "speed": 100,
+    "mouth": 100,
+    "throat": 100,
+    "intonation": 100,
+    "breath": 30,
+    "wobble": 100,
+    "bright": 0,
+    "hiss": 0
    }
   },
   "God": {
-   "sam": {
-    "voice": "Little Old Lady",
-    "sing": false,
-    "volume": 100,
-    "speed": 97,
-    "pitch": 142,
-    "throat": 145,
-    "mouth": 145,
+   "tin": {
+    "voice": "Tinmouth",
     "live": true,
-    "smooth": false,
+    "volume": 100,
+    "pitch": 61,
+    "speed": 74,
+    "mouth": 108,
+    "throat": 108,
+    "intonation": 100,
+    "breath": 30,
+    "wobble": 100,
+    "bright": 0,
+    "hiss": 0,
     "effects": [
      {
       "type": "echo",
@@ -67,20 +73,24 @@
       "decay": 0.45,
       "repeats": 5
      }
-    ],
-    "hifi": true
+    ]
    }
   },
   "Wizard of Yendor": {
-   "sam": {
-    "voice": "SAM",
-    "sing": false,
-    "volume": 100,
-    "speed": 72,
-    "pitch": 156,
-    "throat": 152,
-    "mouth": 255,
+   "tin": {
+    "voice": "Tinmouth",
     "live": true,
+    "volume": 65,
+    "pitch": 56,
+    "speed": 100,
+    "mouth": 140,
+    "throat": 111,
+    "intonation": 100,
+    "breath": 30,
+    "wobble": 100,
+    "bright": 0,
+    "hiss": 0,
+    "female": 3,
     "effects": [
      {
       "type": "distortion",
@@ -96,56 +106,71 @@
       "mix": 30,
       "off": true
      }
-    ],
-    "smooth": false,
-    "hifi": true,
-    "female": 5
+    ]
    }
   },
   "Text": {
-   "sam": {
-    "voice": "SAM",
-    "speed": 72,
-    "pitch": 64,
-    "throat": 128,
-    "mouth": 128,
-    "smooth": false,
+   "tin": {
+    "voice": "Tinmouth",
     "live": false,
-    "hifi": true
+    "volume": 100,
+    "pitch": 110,
+    "speed": 100,
+    "mouth": 100,
+    "throat": 100,
+    "intonation": 100,
+    "breath": 30,
+    "wobble": 100,
+    "bright": 0,
+    "hiss": 0
    }
   },
   "The Oracle": {
-   "sam": {
-    "voice": "Little Old Lady",
-    "speed": 61,
-    "pitch": 32,
-    "throat": 145,
-    "mouth": 145,
-    "smooth": false,
+   "tin": {
+    "voice": "Tinmouth",
     "live": true,
-    "hifi": true,
-    "hiss": 70
+    "volume": 100,
+    "pitch": 185,
+    "speed": 118,
+    "mouth": 108,
+    "throat": 108,
+    "intonation": 100,
+    "breath": 30,
+    "wobble": 100,
+    "bright": 0,
+    "hiss": -30
    }
   },
   "Priest": {
-   "sam": {
-    "voice": "SAM",
-    "speed": 72,
-    "pitch": 64,
-    "throat": 96,
-    "mouth": 83,
-    "smooth": false,
+   "tin": {
+    "voice": "Tinmouth",
     "live": true,
-    "hifi": true
+    "volume": 100,
+    "pitch": 110,
+    "speed": 100,
+    "mouth": 77,
+    "throat": 84,
+    "intonation": 100,
+    "breath": 30,
+    "wobble": 100,
+    "bright": 0,
+    "hiss": 0
    }
   },
   "Mail daemon": {
-   "sam": {
-    "voice": "SAM",
-    "speed": 72,
-    "pitch": 117,
-    "throat": 39,
-    "mouth": 128,
+   "tin": {
+    "voice": "Tinmouth",
+    "live": true,
+    "volume": 100,
+    "pitch": 70,
+    "speed": 100,
+    "mouth": 100,
+    "throat": 70,
+    "intonation": 0,
+    "breath": 30,
+    "wobble": 0,
+    "bright": 0,
+    "hiss": 0,
     "effects": [
      {
       "type": "distortion",
@@ -160,22 +185,23 @@
       "room": 39,
       "mix": 30
      }
-    ],
-    "sing": true,
-    "tone": true,
-    "smooth": false,
-    "live": true,
-    "hifi": true
+    ]
    }
   },
   "Voice": {
-   "sam": {
-    "voice": "SAM",
-    "speed": 72,
-    "pitch": 64,
-    "throat": 128,
-    "mouth": 128,
+   "tin": {
+    "voice": "Tinmouth",
     "live": false,
+    "volume": 100,
+    "pitch": 110,
+    "speed": 100,
+    "mouth": 100,
+    "throat": 100,
+    "intonation": 100,
+    "breath": 30,
+    "wobble": 100,
+    "bright": 0,
+    "hiss": 0,
     "effects": [
      {
       "type": "chorus",
@@ -192,12 +218,19 @@
    }
   },
   "Demon / angel": {
-   "sam": {
-    "voice": "SAM",
-    "speed": 92,
-    "pitch": 121,
-    "throat": 128,
-    "mouth": 128,
+   "tin": {
+    "voice": "Tinmouth",
+    "live": true,
+    "volume": 100,
+    "pitch": 68,
+    "speed": 78,
+    "mouth": 100,
+    "throat": 100,
+    "intonation": 100,
+    "breath": 30,
+    "wobble": 100,
+    "bright": 0,
+    "hiss": 0,
     "effects": [
      {
       "type": "chorus",
@@ -216,256 +249,319 @@
       "decay": 0.4,
       "repeats": 3
      }
-    ],
-    "smooth": false,
-    "hifi": true,
-    "live": true
+    ]
    }
   },
   "Vault guard": {
-   "sam": {
-    "voice": "SAM",
-    "speed": 72,
-    "pitch": 64,
-    "throat": 128,
-    "mouth": 128,
+   "tin": {
+    "voice": "Tinmouth",
     "live": true,
-    "smooth": false,
-    "hifi": true
+    "volume": 100,
+    "pitch": 110,
+    "speed": 100,
+    "mouth": 100,
+    "throat": 100,
+    "intonation": 100,
+    "breath": 30,
+    "wobble": 100,
+    "bright": 0,
+    "hiss": 0
    }
   },
   "Monster": {
-   "sam": {
-    "voice": "Stuffy Guy",
-    "speed": 82,
-    "pitch": 143,
-    "throat": 173,
-    "mouth": 175,
+   "tin": {
+    "voice": "Tinmouth",
     "live": true,
-    "smooth": false,
+    "volume": 70,
+    "pitch": 60,
+    "speed": 88,
+    "mouth": 121,
+    "throat": 120,
+    "intonation": 95,
+    "breath": 30,
+    "wobble": 100,
+    "bright": -31,
+    "hiss": -50,
     "variation": 75,
-    "sing": false,
     "effects": [
      {
       "type": "lowpass",
       "freq": 10000
      }
-    ],
-    "hifi": true,
-    "bright": 55,
-    "breath": 100,
-    "hiss": 50,
-    "movement": 90
+    ]
    }
   },
   "Minetown watch": {
-   "sam": {
-    "voice": "Stuffy Guy",
-    "speed": 80,
-    "pitch": 88,
-    "throat": 100,
-    "mouth": 112,
+   "tin": {
+    "voice": "Tinmouth",
     "live": true,
-    "smooth": false,
+    "volume": 100,
+    "pitch": 87,
+    "speed": 90,
+    "mouth": 92,
+    "throat": 86,
+    "intonation": 100,
+    "breath": 30,
+    "wobble": 100,
+    "bright": 0,
+    "hiss": 0,
     "variation": 40,
-    "female": 16,
-    "hifi": true
+    "female": 22
    }
   },
   "Quest (Val)": {
-   "sam": {
-    "voice": "Little Old Lady",
-    "speed": 82,
-    "pitch": 34,
-    "throat": 145,
-    "mouth": 145,
+   "tin": {
+    "voice": "Tinmouth",
     "live": true,
-    "smooth": false,
-    "hifi": true,
-    "hiss": 50,
-    "breath": 40
+    "volume": 100,
+    "pitch": 177,
+    "speed": 88,
+    "mouth": 108,
+    "throat": 108,
+    "intonation": 100,
+    "breath": 12,
+    "wobble": 100,
+    "bright": 0,
+    "hiss": -50
    }
   },
   "Narrator": {
-   "sam": {
-    "voice": "Little Old Lady",
-    "speed": 70,
-    "pitch": 128,
-    "throat": 120,
-    "mouth": 145,
-    "smooth": false,
+   "tin": {
+    "voice": "Tinmouth",
     "live": true,
+    "volume": 80,
+    "pitch": 105,
+    "speed": 95,
+    "mouth": 100,
+    "throat": 100,
+    "intonation": 100,
+    "breath": 30,
+    "wobble": 100,
+    "bright": 0,
+    "hiss": 0,
     "effects": [
      {
       "type": "echo",
       "delay": 250,
-      "decay": 0.4,
-      "repeats": 3
+      "decay": 0.2,
+      "repeats": 2
      }
-    ],
-    "volume": 100,
-    "hifi": true,
-    "tone": true,
-    "breath": 0,
-    "movement": 300,
-    "hiss": 70,
-    "bright": 100
+    ]
    }
   },
   "Quest (Tou)": {
-   "sam": {
-    "voice": "SAM",
-    "speed": 72,
-    "pitch": 64,
-    "throat": 128,
-    "mouth": 128,
+   "tin": {
+    "voice": "Tinmouth",
     "live": true,
-    "smooth": false,
-    "hifi": true
+    "volume": 100,
+    "pitch": 110,
+    "speed": 100,
+    "mouth": 100,
+    "throat": 100,
+    "intonation": 100,
+    "breath": 30,
+    "wobble": 100,
+    "bright": 0,
+    "hiss": 0
    }
   },
   "Quest (Ran)": {
-   "sam": {
-    "voice": "SAM",
-    "speed": 72,
-    "pitch": 64,
-    "throat": 128,
-    "mouth": 128,
+   "tin": {
+    "voice": "Tinmouth",
     "live": true,
-    "smooth": false,
-    "hifi": true
+    "volume": 100,
+    "pitch": 110,
+    "speed": 100,
+    "mouth": 100,
+    "throat": 100,
+    "intonation": 100,
+    "breath": 30,
+    "wobble": 100,
+    "bright": 0,
+    "hiss": 0
    }
   },
   "Quest (Mon)": {
-   "sam": {
-    "voice": "SAM",
-    "speed": 72,
-    "pitch": 64,
-    "throat": 128,
-    "mouth": 128,
+   "tin": {
+    "voice": "Tinmouth",
     "live": true,
-    "smooth": false,
-    "hifi": true
+    "volume": 100,
+    "pitch": 110,
+    "speed": 100,
+    "mouth": 100,
+    "throat": 100,
+    "intonation": 100,
+    "breath": 30,
+    "wobble": 100,
+    "bright": 0,
+    "hiss": 0
    }
   },
   "Quest (Kni)": {
-   "sam": {
-    "voice": "SAM",
-    "speed": 72,
-    "pitch": 64,
-    "throat": 128,
-    "mouth": 128,
+   "tin": {
+    "voice": "Tinmouth",
     "live": true,
-    "smooth": false,
-    "hifi": true
+    "volume": 100,
+    "pitch": 110,
+    "speed": 100,
+    "mouth": 100,
+    "throat": 100,
+    "intonation": 100,
+    "breath": 30,
+    "wobble": 100,
+    "bright": 0,
+    "hiss": 0
    }
   },
   "Quest (Arc)": {
-   "sam": {
-    "voice": "SAM",
-    "speed": 72,
-    "pitch": 64,
-    "throat": 128,
-    "mouth": 128,
+   "tin": {
+    "voice": "Tinmouth",
     "live": true,
-    "smooth": false,
-    "hifi": true
+    "volume": 100,
+    "pitch": 110,
+    "speed": 100,
+    "mouth": 100,
+    "throat": 100,
+    "intonation": 100,
+    "breath": 30,
+    "wobble": 100,
+    "bright": 0,
+    "hiss": 0
    }
   },
   "Quest (Wiz)": {
-   "sam": {
-    "voice": "SAM",
-    "speed": 72,
-    "pitch": 64,
-    "throat": 128,
-    "mouth": 128,
-    "smooth": false,
-    "hifi": true
+   "tin": {
+    "voice": "Tinmouth",
+    "live": false,
+    "volume": 100,
+    "pitch": 110,
+    "speed": 100,
+    "mouth": 100,
+    "throat": 100,
+    "intonation": 100,
+    "breath": 30,
+    "wobble": 100,
+    "bright": 0,
+    "hiss": 0
    }
   },
   "Quest (Bar)": {
-   "sam": {
-    "voice": "SAM",
-    "speed": 72,
-    "pitch": 64,
-    "throat": 128,
-    "mouth": 128,
-    "smooth": false,
-    "hifi": true
+   "tin": {
+    "voice": "Tinmouth",
+    "live": false,
+    "volume": 100,
+    "pitch": 110,
+    "speed": 100,
+    "mouth": 100,
+    "throat": 100,
+    "intonation": 100,
+    "breath": 30,
+    "wobble": 100,
+    "bright": 0,
+    "hiss": 0
    }
   },
   "Quest (Cav)": {
-   "sam": {
-    "voice": "SAM",
-    "speed": 72,
-    "pitch": 64,
-    "throat": 128,
-    "mouth": 128,
-    "smooth": false,
-    "hifi": true
+   "tin": {
+    "voice": "Tinmouth",
+    "live": false,
+    "volume": 100,
+    "pitch": 110,
+    "speed": 100,
+    "mouth": 100,
+    "throat": 100,
+    "intonation": 100,
+    "breath": 30,
+    "wobble": 100,
+    "bright": 0,
+    "hiss": 0
    }
   },
   "Quest (common)": {
-   "sam": {
-    "voice": "SAM",
-    "speed": 72,
-    "pitch": 64,
-    "throat": 128,
-    "mouth": 128,
-    "smooth": false,
-    "hifi": true
+   "tin": {
+    "voice": "Tinmouth",
+    "live": false,
+    "volume": 100,
+    "pitch": 110,
+    "speed": 100,
+    "mouth": 100,
+    "throat": 100,
+    "intonation": 100,
+    "breath": 30,
+    "wobble": 100,
+    "bright": 0,
+    "hiss": 0
    }
   },
   "Quest (Sam)": {
-   "sam": {
-    "voice": "SAM",
-    "speed": 72,
-    "pitch": 64,
-    "throat": 128,
-    "mouth": 128,
-    "smooth": false,
-    "hifi": true
+   "tin": {
+    "voice": "Tinmouth",
+    "live": false,
+    "volume": 100,
+    "pitch": 110,
+    "speed": 100,
+    "mouth": 100,
+    "throat": 100,
+    "intonation": 100,
+    "breath": 30,
+    "wobble": 100,
+    "bright": 0,
+    "hiss": 0
    }
   },
   "Quest (Hea)": {
-   "sam": {
-    "voice": "SAM",
-    "speed": 72,
-    "pitch": 64,
-    "throat": 128,
-    "mouth": 128,
-    "smooth": false,
-    "hifi": true
+   "tin": {
+    "voice": "Tinmouth",
+    "live": false,
+    "volume": 100,
+    "pitch": 110,
+    "speed": 100,
+    "mouth": 100,
+    "throat": 100,
+    "intonation": 100,
+    "breath": 30,
+    "wobble": 100,
+    "bright": 0,
+    "hiss": 0
    }
   },
   "Djinni / ghost": {
-   "sam": {
-    "voice": "Stuffy Guy",
-    "speed": 82,
-    "pitch": 72,
-    "throat": 110,
-    "mouth": 105,
+   "tin": {
+    "voice": "Tinmouth",
     "live": true,
-    "smooth": false,
-    "hifi": true
+    "volume": 100,
+    "pitch": 101,
+    "speed": 88,
+    "mouth": 89,
+    "throat": 91,
+    "intonation": 100,
+    "breath": 30,
+    "wobble": 100,
+    "bright": 0,
+    "hiss": 0
    }
   },
   "Quest leader": {
-   "sam": {
-    "voice": "SAM",
-    "speed": 72,
-    "pitch": 64,
-    "throat": 128,
-    "mouth": 128,
-    "smooth": false,
-    "hifi": true,
-    "female": 11
+   "tin": {
+    "voice": "Tinmouth",
+    "live": false,
+    "volume": 100,
+    "pitch": 110,
+    "speed": 100,
+    "mouth": 100,
+    "throat": 100,
+    "intonation": 100,
+    "breath": 30,
+    "wobble": 100,
+    "bright": 0,
+    "hiss": 0,
+    "female": 21
    }
   }
  },
  "lines": {
   "spoken.6e500ce192": {
-   "sam_text": "So thou thought thou couldst kill me?? fool!"
+   "say": "So thou thought thou couldst kill me?? fool!"
   },
   "quest.Arc.assignquest": {
    "mood": "sad"
@@ -478,42 +574,42 @@
   },
   "quest.Arc.discourage.1": {
    "mood": "angry",
-   "sam_voice": "Extra-Terrestrial"
+   "voice": "Alien"
   },
   "quest.Arc.discourage.2": {
    "mood": "angry",
-   "sam_voice": "Extra-Terrestrial"
+   "voice": "Alien"
   },
   "quest.Arc.discourage.3": {
    "mood": "angry",
-   "sam_voice": "Extra-Terrestrial"
+   "voice": "Alien"
   },
   "quest.Arc.discourage.4": {
    "mood": "afraid",
-   "sam_voice": "Extra-Terrestrial"
+   "voice": "Alien"
   },
   "quest.Arc.discourage.5": {
    "mood": "angry",
-   "sam_voice": "Extra-Terrestrial"
+   "voice": "Alien"
   },
   "quest.Arc.discourage.6": {
-   "sam_voice": "Extra-Terrestrial",
+   "voice": "Alien",
    "mood": "angry"
   },
   "quest.Arc.discourage.7": {
-   "sam_voice": "Extra-Terrestrial",
+   "voice": "Alien",
    "mood": "angry"
   },
   "quest.Arc.discourage.8": {
-   "sam_voice": "Extra-Terrestrial",
+   "voice": "Alien",
    "mood": "angry"
   },
   "quest.Arc.discourage.9": {
-   "sam_voice": "Extra-Terrestrial",
+   "voice": "Alien",
    "mood": "angry"
   },
   "quest.Arc.discourage.10": {
-   "sam_voice": "Extra-Terrestrial",
+   "voice": "Alien",
    "mood": "angry"
   },
   "quest.Arc.encourage.1": {

@@ -34,10 +34,6 @@ is in [STORE_PAGE.md](STORE_PAGE.md). Valve's rules below were read on
   threshold for "Profile Features"); VoxHack has 159. [achievements.txt](achievements.txt) is the chosen 100: edit it
   before setting them up. The others stay in the game, and once Steam allows
   more, players get those they've already earned.
-- **SAM, the voice.** Its code has no licence (CREDITS.md). The risk was
-  accepted for the free releases; on Steam, free or not, you also warrant that
-  you have the rights to everything in the game. Accepted for Steam too
-  (2026-12-27).
 - **The name "NetHack".** The licence covers the code, not the name. The
   store page says "based on NetHack" and "not an official NetHack release".
   (Telling the NetHack DevTeam would be a courtesy, not something the licence

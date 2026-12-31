@@ -36,9 +36,9 @@ licence. The licence texts are in the release's `licenses` folder
 | Magic effect sounds (`nhv_sound_magiceffect`) | Royalty-free source (per the author; not in the download history) | Free redistribution (per the author) | Keep proof of the source |
 | Thunder (`thunders_sfx_01.ogg` to `_03.ogg`) | Made from "Thunderstorm lightning strike" by foad (https://freesound.org/s/243614/) and "Thunder 1" by Yoyodaman234 (https://freesound.org/s/253953/), cut and shaped | CC0 | OK (they replaced sounds of unknown origin, 2026-12-27) |
 | NetHackWiki pages (the in-game viewer, F2) | Fetched live from nethackwiki.com and cached on the player's computer; not bundled | CC BY-SA 3.0 (credited on every page) | OK |
-| Animalese, the voice a player may choose over SAM: its letters (`mods/nhv_sounds/animalese/animalese.wav`, unchanged) | From animalese.js by Josh Simmons (github.com/Acedio/animalese.js) | CC BY 4.0 | OK: credited here; the licence ships next to it (`animalese-LICENSE.md`) and in `licenses` |
-| Animalese's way of speaking (the engine's `sound/sam_voice.cpp`), done again from animalese.js | animalese.js, Copyright © 2014 Josh Simmons | MIT | OK (the notice ships in `animalese-LICENSE.md`) |
-| SAM, the live voice (`external/luanti/lib/sam`, built into the engine) | SAM (Software Automatic Mouth, Don't Ask Software, 1982), C port by Sebastian Macke (github.com/s-macke/SAM) | No licence: reverse-engineered abandonware whose owner couldn't be reached | Included; the risk is accepted, as the port's author describes (lib/sam/VOXHACK.md) |
+| Animalese, the voice a player may choose instead of the usual one: its letters (`mods/nhv_sounds/animalese/animalese.wav`, unchanged) | From animalese.js by Josh Simmons (github.com/Acedio/animalese.js) | CC BY 4.0 | OK: credited here; the licence ships next to it (`animalese-LICENSE.md`) and in `licenses` |
+| Animalese's way of speaking (the engine's `sound/voice_synth.cpp`), done again from animalese.js | animalese.js, Copyright © 2014 Josh Simmons | MIT | OK (the notice ships in `animalese-LICENSE.md`) |
+| Tinmouth, the live voice (`external/luanti/lib/tinmouth`, built into the engine) | Tinmouth (github.com/MrEveryDay98/tinmouth) | CC0 | OK (it replaced SAM, which had no licence, 2026-12-31) |
 
 ## Music and sounds
 
@@ -68,16 +68,14 @@ with the wording they asked for where they gave one.
 
 ## Before a Steam release
 
-1. **SAM.** Its code has no licence; it's included knowingly (see the
-   table). Revisit before Steam, where a takedown would hurt more.
-2. **The name.** NetHack's licence covers the code, not the name. The game
+1. **The name.** NetHack's licence covers the code, not the name. The game
    says "based on NetHack" and that it isn't an official NetHack release.
-3. **Steamworks.** Valve says its SDK is problematic with copyleft licences,
+2. **Steamworks.** Valve says its SDK is problematic with copyleft licences,
    and NetHack's is one: the game doesn't load `steam_api64.dll`. The Steam
    build has it beside a separate program, `voxhack_steam.exe`
    (`steam/helper`, MIT licence), which the game writes text lines to
    (`"steamworks"` in `steam/steam.json`; the free builds have neither).
-4. **Proof of licences.** Every music track and sound effect has a known
+3. **Proof of licences.** Every music track and sound effect has a known
    licence now, but for the magic effect sounds (royalty-free, per the
    author). Keep proof of them (the pages linked above).
 

@@ -40,9 +40,9 @@ local DEMOS = {"Off", "On (next start)"}
 -- (update.lua: asks GitHub once a session; the title says if there's a newer one)
 local UPDATES = {"Off", "On"}
 local RETRO = {"Off", "On"}
--- the voice lines are spoken in (sound.voice_mode): SAM, Animalese, or
+-- the voice lines are spoken in (sound.voice_mode): Tinmouth, Animalese, or
 -- none - what's said is still written; recorded voices still play
-local VOICES = {{"sam", "SAM"}, {"animalese", "Animalese"}, {"beeps", "Beeps and boops"}, {"off", "Off (muted)"}}
+local VOICES = {{"tinmouth", "Tinmouth"}, {"animalese", "Animalese"}, {"beeps", "Beeps and boops"}, {"off", "Off (muted)"}}
 -- spoken lines (speech.lua): in a box of their own on the right, or with
 -- the messages; above the speaker's head while they're in sight; how fast
 -- Animalese and beeps say them, a letter at a time (a letter's length, %)
@@ -452,7 +452,7 @@ nhv.screens.on({"", "nhv:graphics"}, function(player, formname, fields)
 	local vc = VOICES[tonumber(fields.voices) or 0]
 	if vc and vc[1] ~= nhv.sound.voice_mode() then
 		core.settings:set("nhv_voice", vc[1])
-		nhv.sound.hush_sam() -- (what's being said now stops: the next line's in the new voice)
+		nhv.sound.hush_live() -- (what's being said now stops: the next line's in the new voice)
 		changed = true
 	end
 	local sv = tonumber(fields.story_voices)

@@ -35,7 +35,7 @@ NetHack 3.7, the classic roguelike, in first person. Walk the Mazes of Menace in
 
 **Mouse and keyboard play.** Throws, shots and spells go exactly where you aim, and what monsters throw at you can be dodged. Aim with the crosshair, act with a right-click wheel, and keep NetHack's command line one key away.
 
-**Sound you can place.** Monsters, doors and boulders sound from where they are, muffled behind walls; every place has its own echo; shopkeepers, priests and your god speak their lines with SAM, the 1982 speech synthesizer.
+**Sound you can place.** Monsters, doors and boulders sound from where they are, muffled behind walls; every place has its own echo; shopkeepers, priests and your god speak their lines aloud, live, in a retro synthesized voice.
 
 **NetHackWiki built in.** Point at any monster, item or trap and press F2: its NetHackWiki page opens right in the game. Only what you know: an unidentified potion opens the general Potion page.
 

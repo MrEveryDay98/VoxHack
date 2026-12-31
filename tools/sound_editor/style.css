@@ -208,9 +208,9 @@ input[type=password], input[type=text], input[type=number] { font: inherit; colo
 .genpick select { width: 100%; font-size: 12px; padding: 4px 6px; }
 .with-play { display: flex; gap: 4px; min-width: 0; }
 .with-play select { flex: 1; min-width: 0; }
-.sam-row .jobnote { color: var(--muted); }
-.sam-row.live .jobnote { color: var(--ok); }
-.spk.sam { grid-template-columns: 170px auto minmax(260px, 1fr) minmax(150px, 1.2fr); }
+.voice-row .jobnote { color: var(--muted); }
+.voice-row.live .jobnote { color: var(--ok); }
+.spk.voiced { grid-template-columns: 170px auto minmax(260px, 1fr) minmax(150px, 1.2fr); }
 .fx-list { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px; margin-top: 6px; border-top: 1px solid var(--line); padding-top: 8px; }
 .fx-list .inline select { width: auto; }
 .fx-title { display: flex; gap: 10px; align-items: baseline; font-size: 13px; }

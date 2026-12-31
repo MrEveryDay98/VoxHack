@@ -1,16 +1,21 @@
-// Voices: SAM (Software Automatic Mouth), spoken live by the game.
-// Voice casting sets each speaker's SAM voice and the pronunciation
-// dictionary; each line in "Voices & dialogue" shows how SAM will say it.
-// Nothing is recorded: the game's built-in SAM reads the real text as it
-// happens. (Loaded before app.js; uses its helpers at run time.)
+// Voices: Tinmouth, the speech synthesizer built into the game, live.
+// Voice casting sets each speaker's voice and the pronunciation dictionary;
+// each line in "Voices & dialogue" shows how it will be said. Nothing is
+// recorded: the game reads the real text as it happens. (Loaded before
+// app.js; uses its helpers at run time.)
 "use strict";
 
 const Voices = (() => {
-  const KEYS = [["speed", "Speed", "Higher is slower"], ["pitch", "Pitch", "Lower is higher"],
-    ["throat", "Throat", "Shapes the vowels"], ["mouth", "Mouth", "Shapes the vowels"]];
+  const KEYS = [["pitch", "Pitch", 40, 320, " Hz", "The voice's own height: 62 a giant's, 110 a man's, 230 a tiny creature's"],
+    ["speed", "Speed", 50, 200, "%", "Higher is faster"],
+    ["mouth", "Mouth", 70, 140, "%", "Shapes the vowels: lower is bigger, higher is smaller"],
+    ["throat", "Throat", 70, 140, "%", "Shapes the vowels: lower is bigger, higher is smaller"],
+    ["intonation", "Intonation", 0, 200, "%", "How much the pitch rises and falls (0: flat, a robot)"],
+    ["breath", "Breath", 0, 100, "%", "The breathy noise in the voice"],
+    ["wobble", "Wobble", 0, 200, "%", "The small unsteadiness that makes it alive (0: none)"]];
   let cast = { speakers: {}, lines: {} };
-  let sam = { installed: false, voices: {}, effects: {}, presets: {}, dictionary: "" };
-  const openSettings = new Set(); // speakers whose SAM settings are open (kept across redraws)
+  let voice = { installed: false, voices: {}, effects: {}, presets: {}, dictionary: "" };
+  const openSettings = new Set(); // speakers whose settings are open (kept across redraws)
   let dirty = false;
   const redraws = new Map(); // line id -> redraw its dialogue row
 
@@ -24,7 +29,7 @@ const Voices = (() => {
   const saveDict = () => {
     clearTimeout(dictTimer);
     dictTimer = null;
-    return api("/api/sam/dictionary", { method: "PUT", json: { text: sam.dictionary } })
+    return api("/api/voice/dictionary", { method: "PUT", json: { text: voice.dictionary } })
       .catch((e) => toast("Couldn't save the dictionary: " + e.message));
   };
   const touchDict = () => {
@@ -34,7 +39,7 @@ const Voices = (() => {
 
   // ---------------------------------------------------------- loading
   async function load() {
-    [cast, sam] = await Promise.all([api("/api/cast"), api("/api/sam")]);
+    [cast, voice] = await Promise.all([api("/api/cast"), api("/api/voice")]);
     cast.speakers = cast.speakers || {};
     cast.lines = cast.lines || {};
   }
@@ -58,26 +63,26 @@ const Voices = (() => {
     return Object.entries(n).sort((a, b) => b[1] - a[1]);
   };
   const lineCast = (d) => (cast.lines[d.id] && cast.lines[d.id].cast) || d.speaker;
-  const samOf = (name) => (cast.speakers[name] || {}).sam || {};
-  function samCfg(name) {
+  const tinOf = (name) => (cast.speakers[name] || {}).tin || {};
+  function tinCfg(name) {
     const sc = cast.speakers[name] || (cast.speakers[name] = {});
-    if (!sc.sam) sc.sam = Object.assign({ voice: "SAM" }, sam.voices.SAM || {});
-    return sc.sam;
+    if (!sc.tin) sc.tin = Object.assign({ voice: "Tinmouth" }, voice.voices.Tinmouth || {});
+    return sc.tin;
   }
-  // is this line spoken live by SAM in the game?
-  const isLive = (d) => !!samOf(lineCast(d)).live;
-  // a line's SAM settings: its own named voice, else its speaker's
-  function samFor(d) {
-    const ss = samOf(lineCast(d));
+  // is this line spoken live in the game?
+  const isLive = (d) => !!tinOf(lineCast(d)).live;
+  // a line's voice: its own named voice, else its speaker's
+  function voiceFor(d) {
+    const ss = tinOf(lineCast(d));
     const ln = cast.lines[d.id] || {};
-    const own = ln.sam_voice && sam.voices[ln.sam_voice] ? Object.assign({}, ss, { voice: ln.sam_voice }, sam.voices[ln.sam_voice]) : ss;
+    const own = ln.voice && voice.voices[ln.voice] ? Object.assign({}, ss, { voice: ln.voice }, voice.voices[ln.voice]) : ss;
     return ln.mood ? Object.assign({}, own, { mood: ln.mood }) : own;
   }
-  // what SAM reads for a line in the editor: its own SAM text, else the
+  // what is said for a line in the editor: its own spoken text, else the
   // catalog text (the game reads the real one, names and all)
-  const samText = (d) => (cast.lines[d.id] && cast.lines[d.id].sam_text) || d.spoken;
-  const isCustom = (ss) => { const v = sam.voices[ss.voice]; return !v || KEYS.some(([k]) => ss[k] !== undefined && +ss[k] !== v[k]); };
-  const voiceLabel = (ss) => (ss.voice || "SAM") + (isCustom(ss) ? " (custom)" : "");
+  const lineText = (d) => (cast.lines[d.id] && cast.lines[d.id].say) || d.spoken;
+  const isCustom = (ss) => { const v = voice.voices[ss.voice]; return !v || KEYS.some(([k]) => ss[k] !== undefined && +ss[k] !== v[k]); };
+  const voiceLabel = (ss) => (ss.voice || "Tinmouth") + (isCustom(ss) ? " (custom)" : "");
 
   function setLine(id, key, value) {
     const ln = cast.lines[id] || (cast.lines[id] = {});
@@ -91,25 +96,25 @@ const Voices = (() => {
     if (f) f();
   }
 
-  // ▶: SAM says it, as the game will (variety: three monsters of the kind)
+  // ▶: said as the game will (variety: three monsters of the kind)
   async function hear(btn, ss, text, opts = {}) {
     const label = btn.textContent;
     btn.disabled = true;
     btn.textContent = "…";
     try {
       if (dictTimer) await saveDict(); // (previews read the dictionary file)
-      const res = await api("/api/sam/sample", { method: "POST", json: Object.assign({ sam: ss, text: text || "" }, opts) });
-      playUrl(res.url, "SAM");
+      const res = await api("/api/voice/sample", { method: "POST", json: Object.assign({ tin: ss, text: text || "" }, opts) });
+      playUrl(res.url, "Voice");
     } catch (e) { toast(e.message); }
     btn.disabled = false;
     btn.textContent = label;
   }
 
-  async function showPhonemes(box, ss, text) {
+  async function showPhonemes(box, text) {
     try {
       if (dictTimer) await saveDict();
-      const res = await api("/api/sam/phonemes", { method: "POST", json: { sam: ss, text } });
-      box.replaceChildren(el("div", { class: "muted" }, "SAM reads (copy a part into {…} to fix it):"),
+      const res = await api("/api/voice/phonemes", { method: "POST", json: { text } });
+      box.replaceChildren(el("div", { class: "muted" }, "Read as (copy a part into {…} to fix it):"),
         ...res.pieces.map((p) => el("code", { class: "phon" }, p)));
       box.hidden = false;
     } catch (e) { toast(e.message); }
@@ -120,51 +125,51 @@ const Voices = (() => {
     redraws.set(d.id, redraw);
     const ln = cast.lines[d.id] || {};
     const live = isLive(d);
-    const sc = samOf(lineCast(d));
-    const box = el("div", { class: "gen sam-row" + (live ? " live" : "") });
-    const sel = el("select", { "aria-label": "SAM voice for this line", onchange: (e) => { setLine(d.id, "sam_voice", e.target.value); redrawLine(d.id); } },
+    const sc = tinOf(lineCast(d));
+    const box = el("div", { class: "gen voice-row" + (live ? " live" : "") });
+    const sel = el("select", { "aria-label": "Voice for this line", onchange: (e) => { setLine(d.id, "voice", e.target.value); redrawLine(d.id); } },
       el("option", { value: "" }, `${lineCast(d)}'s voice: ${voiceLabel(sc)}`),
-      ...Object.keys(sam.voices).map((v) => el("option", { value: v, selected: v === ln.sam_voice || null }, v)));
-    const hearBtn = el("button", { class: "icon", "aria-label": "Hear SAM say this line", title: "Hear SAM say this line",
-      disabled: !sam.installed || null, onclick: () => hear(hearBtn, samFor(d), samText(d)) }, "▶");
-    // how it's said (moods.json; a mood says it in hi-fi)
-    const moodSel = el("select", { "aria-label": "Mood of this line", title: "How the line is said (in hi-fi)",
+      ...Object.keys(voice.voices).map((v) => el("option", { value: v, selected: v === ln.voice || null }, v)));
+    const hearBtn = el("button", { class: "icon", "aria-label": "Hear this line", title: "Hear this line",
+      disabled: !voice.installed || null, onclick: () => hear(hearBtn, voiceFor(d), lineText(d)) }, "▶");
+    // how it's said (moods.json)
+    const moodSel = el("select", { "aria-label": "Mood of this line", title: "How the line is said",
       onchange: (e) => { setLine(d.id, "mood", e.target.value); redrawLine(d.id); } },
       el("option", { value: "" }, "Normal"),
-      ...Object.entries(sam.moods || {}).map(([k, label]) => el("option", { value: k, selected: k === ln.mood || null }, label)));
-    box.append(el("div", { class: "genpick" }, el("label", {}, el("span", {}, "SAM"), el("div", { class: "with-play" }, sel, hearBtn))),
+      ...Object.entries(voice.moods || {}).map(([k, label]) => el("option", { value: k, selected: k === ln.mood || null }, label)));
+    box.append(el("div", { class: "genpick" }, el("label", {}, el("span", {}, "Voice"), el("div", { class: "with-play" }, sel, hearBtn))),
       el("div", { class: "genpick" }, el("label", {}, el("span", {}, "Mood"), moodSel)),
-      el("div", { class: "jobnote" }, live ? "Spoken live by SAM in the game."
-        : `Not spoken: tick “Speak live with SAM” for ${lineCast(d)} in Voice casting.`));
+      el("div", { class: "jobnote" }, live ? "Spoken live in the game."
+        : `Not spoken: tick “Speak live” for ${lineCast(d)} in Voice casting.`));
     return box;
   }
 
-  // the line's SAM text: what SAM reads instead of the game's own text
+  // the line's spoken text: what's said instead of the game's own text
   function spokenEditor(d) {
     const ln = cast.lines[d.id] || {};
-    const edited = !!ln.sam_text;
+    const edited = !!ln.say;
     const det = el("details", { class: "spoken" });
-    const summary = el("summary", {}, "SAM text" + (edited ? " (own text)" : ""),
+    const summary = el("summary", {}, "Spoken text" + (edited ? " (own text)" : ""),
       d.varies && d.varies.length && !edited ? el("span", { class: "varies" }, "changes in play: " + d.varies.join(", ")) : null,
       ln.cast ? el("span", { class: "castas" }, "voiced as " + ln.cast) : null);
-    const ta = el("textarea", { rows: Math.min(10, Math.max(2, Math.ceil(samText(d).length / 80))),
-      "aria-label": "What SAM reads for this line", placeholder: d.spoken,
-      oninput: (e) => { setLine(d.id, "sam_text", e.target.value); } });
-    ta.value = ln.sam_text || "";
+    const ta = el("textarea", { rows: Math.min(10, Math.max(2, Math.ceil(lineText(d).length / 80))),
+      "aria-label": "What is said for this line", placeholder: d.spoken,
+      oninput: (e) => { setLine(d.id, "say", e.target.value); } });
+    ta.value = ln.say || "";
     const castSel = el("select", { "aria-label": "Voice this line as", onchange: (e) => {
       setLine(d.id, "cast", e.target.value === d.speaker ? "" : e.target.value);
       redrawLine(d.id);
     } }, ...speakers().map(([s]) => el("option", { value: s, selected: s === lineCast(d) || null }, s)));
     const phon = el("div", { class: "phonemes", hidden: true });
-    const hearBtn = el("button", { class: "small", disabled: !sam.installed || null,
-      onclick: () => hear(hearBtn, samFor(d), ta.value || d.spoken) }, "▶ Hear");
+    const hearBtn = el("button", { class: "small", disabled: !voice.installed || null,
+      onclick: () => hear(hearBtn, voiceFor(d), ta.value || d.spoken) }, "▶ Hear");
     det.append(summary,
-      el("p", { class: "muted" }, edited ? "SAM reads this instead of the game's text."
-        : "Empty: SAM reads the game's own text, with the real names filled in. Write here to have it say something else; {PHONEMES} in braces are read as written."),
+      el("p", { class: "muted" }, edited ? "This is said instead of the game's text."
+        : "Empty: the game's own text is said, with the real names filled in. Write here to have it say something else; {PHONEMES} in braces are read as written."),
       ta, el("div", { class: "spoken-tools" },
         el("label", {}, "Voice as ", castSel), hearBtn,
-        el("button", { class: "small", disabled: !sam.installed || null, onclick: () => showPhonemes(phon, samFor(d), ta.value || d.spoken) }, "Show phonemes"),
-        el("button", { class: "small", onclick: () => { setLine(d.id, "sam_text", ""); ta.value = ""; } }, "Use the game's text")),
+        el("button", { class: "small", disabled: !voice.installed || null, onclick: () => showPhonemes(phon, ta.value || d.spoken) }, "Show phonemes"),
+        el("button", { class: "small", onclick: () => { setLine(d.id, "say", ""); ta.value = ""; } }, "Use the game's text")),
       phon);
     return det;
   }
@@ -182,12 +187,13 @@ const Voices = (() => {
   }
 
   function setupSection() {
-    return el("section", { class: "cast-sec" }, el("h2", {}, "SAM"), el("div", { class: "setup" },
-      card("Software Automatic Mouth", sam.installed,
-        el("p", {}, "SAM, the 1982 Commodore 64 speech synth, is built into the game. A speaker ticked ",
-          el("b", {}, "Speak live with SAM"), " has every line read by SAM as it happens, with the real text: your name, your god, the shopkeeper's name. Nothing is recorded."),
-        el("p", { class: "muted" }, "Numbers and symbols are read as words; exclamations come out quicker and higher. Changes reach a running game within a couple of seconds. A line with a recording of its own (Upload) plays that unless its speaker is spoken by SAM."),
-        sam.installed ? null : el("p", { class: "err" }, "Previews need build/sam/samtool.exe: run tools/deploy.sh to build it."))));
+    return el("section", { class: "cast-sec" }, el("h2", {}, "The voice"), el("div", { class: "setup" },
+      card("Tinmouth", voice.installed,
+        el("p", {}, "Tinmouth, a small speech synthesizer, is built into the game. A speaker ticked ",
+          el("b", {}, "Speak live"), " has every line read as it happens, with the real text: your name, your god, the shopkeeper's name. Nothing is recorded."),
+        el("p", { class: "muted" }, "Numbers and symbols are read as words; exclamations come out quicker and higher. Changes reach a running game within a couple of seconds. A line with a recording of its own (Upload) plays that unless its speaker speaks live."),
+        slider("Bitcrush, every voice", cast.crush ?? 0, 0, 10, 1, "", (v) => { cast.crush = v; touch(); }, "How rough and lo-fi all the voices are (0: clean)"),
+        voice.installed ? null : el("p", { class: "err" }, "Previews need build/voice/voicetool.exe: run tools/deploy.sh to build it."))));
   }
 
   function slider(label, value, min, max, step, unit, onInput, title) {
@@ -205,81 +211,61 @@ const Voices = (() => {
   function speakersSection() {
     const rows = [];
     for (const [name] of speakers()) {
-      const ss = samOf(name);
+      const ss = tinOf(name);
       const lines = catalog.dialogue.filter((d) => lineCast(d) === name);
-      const set = (k, v) => { samCfg(name)[k] = v; touch(); };
-      const live = check("Speak live with SAM", ss.live, (on) => { set("live", on); render(); redraws.forEach((f) => f()); },
-        "The game's SAM reads this speaker's lines as they happen");
-      const voiceSel = el("select", { "aria-label": "SAM voice for " + name, onchange: (e) => {
-        Object.assign(samCfg(name), { voice: e.target.value }, sam.voices[e.target.value] || {});
+      const set = (k, v) => { tinCfg(name)[k] = v; touch(); };
+      const live = check("Speak live", ss.live, (on) => { set("live", on); render(); redraws.forEach((f) => f()); },
+        "The game reads this speaker's lines aloud as they happen");
+      const voiceSel = el("select", { "aria-label": "Voice for " + name, onchange: (e) => {
+        Object.assign(tinCfg(name), { voice: e.target.value }, voice.voices[e.target.value] || {});
         touch(); render();
-      } }, ...Object.keys(sam.voices).map((v) => el("option", { value: v, selected: v === (ss.voice || "SAM") || null }, v + (v === ss.voice && isCustom(ss) ? " (custom)" : ""))));
+      } }, ...Object.keys(voice.voices).map((v) => el("option", { value: v, selected: v === (ss.voice || "Tinmouth") || null }, v + (v === ss.voice && isCustom(ss) ? " (custom)" : ""))));
       const hearBtn = el("button", { class: "icon", "aria-label": "Hear " + name, title: "Hear this voice",
-        disabled: !sam.installed || null, onclick: () => hear(hearBtn, samCfg(name)) }, "▶");
+        disabled: !voice.installed || null, onclick: () => hear(hearBtn, tinCfg(name)) }, "▶");
       const varietyBtn = el("button", { class: "small", title: "Three different monsters of this kind, one after another (Variation)",
-        disabled: !sam.installed || null, onclick: () => hear(varietyBtn, samCfg(name), "", { variety: true }) }, "▶ ×3");
+        disabled: !voice.installed || null, onclick: () => hear(varietyBtn, tinCfg(name), "", { variety: true }) }, "▶ ×3");
       const femaleBtn = el("button", { class: "small", title: "As a female monster says it (Female voice)",
-        disabled: !sam.installed || null, onclick: () => hear(femaleBtn, samCfg(name), "", { female: true }) }, "▶ ♀");
-      const base = sam.voices[ss.voice || "SAM"] || sam.voices.SAM || {};
+        disabled: !voice.installed || null, onclick: () => hear(femaleBtn, tinCfg(name), "", { female: true }) }, "▶ ♀");
+      const base = voice.voices[ss.voice || "Tinmouth"] || voice.voices.Tinmouth || {};
       const settings = el("details", { class: "spk-set", open: openSettings.has(name) || null,
         ontoggle: (e) => { if (e.target.open) openSettings.add(name); else openSettings.delete(name); } },
-      el("summary", {}, "SAM settings" + ((ss.effects || []).some((f) => !f.off) ? " · effects" : "")),
+      el("summary", {}, "Voice settings" + ((ss.effects || []).some((f) => !f.off) ? " · effects" : "")),
       el("div", { class: "spk-set-body" },
-        ...KEYS.map(([k, l, tip]) => slider(l, ss[k] ?? base[k] ?? 128, 1, 255, 1, "", (v) => set(k, v), tip)),
+        ...KEYS.map(([k, l, lo, hi, unit, tip]) => slider(l, ss[k] ?? base[k] ?? 100, lo, hi, 1, unit, (v) => set(k, v), tip)),
+        slider("Brightness", ss.bright ?? 0, -100, 100, 5, "", (v) => set("bright", v), "Lower: duller, warmer; higher: sharper"),
+        slider("Hiss", ss.hiss ?? 0, -100, 100, 5, "", (v) => set("hiss", v), "How loud s, sh, f and ch are"),
         slider("Volume", ss.volume ?? 100, 0, 200, 5, "%", (v) => set("volume", v)),
         slider("Variation", ss.variation ?? 25, 0, 100, 5, "%", (v) => set("variation", v),
           "How much each monster of this kind differs from the others (pitch, speed, throat, mouth)"),
-        slider("Female voice", ss.female ?? 12, 0, 40, 1, "", (v) => set("female", v),
-          "How much higher a female monster speaks (SAM pitch steps)"),
-        el("label", { class: "sl sel", title: "SAM's harsh 8-bit sound as it was, softened for long listening, "
-            + "or Hi-fi: SAM's speech voiced anew in full quality (smooth, breathy, a natural pitch)" },
-          el("span", {}, "Sound"), el("select", { onchange: (e) => {
-            set("smooth", e.target.value === "1");
-            set("hifi", e.target.value === "2");
-            render(); // (hi-fi's sliders shown or not)
-          } },
-            el("option", { value: "0", selected: (!ss.smooth && !ss.hifi) || null }, "Authentic (8-bit)"),
-            el("option", { value: "1", selected: (ss.smooth && !ss.hifi) || null }, "Smoothed"),
-            el("option", { value: "2", selected: ss.hifi || null }, "Hi-fi"))),
-        // (hi-fi's tuning: only with it on)
-        ss.hifi ? el("div", { class: "hifi-tuning" },
-          slider("Brightness", ss.bright ?? 100, 0, 200, 5, "%", (v) => set("bright", v),
-            "Hi-fi: the voice's upper resonances and highs (lower: duller, warmer)"),
-          slider("Breath", ss.breath ?? 100, 0, 300, 10, "%", (v) => set("breath", v),
-            "Hi-fi: the breathy noise under the voice (0: none)"),
-          slider("Pitch movement", ss.movement ?? 100, 0, 300, 10, "%", (v) => set("movement", v),
-            "Hi-fi: the pitch drifting down over a sentence and wavering (0: flat, like classic SAM)"),
-          slider("Hiss", ss.hiss ?? 100, 0, 300, 10, "%", (v) => set("hiss", v),
-            "Hi-fi: how loud s, sh, f, h and ch are")) : null,
+        slider("Female voice", ss.female ?? 25, 0, 100, 1, "%", (v) => set("female", v),
+          "How much higher a female monster speaks"),
         check("Size changes the voice", ss.size !== false, (on) => set("size", on), "Big monsters deeper, small ones higher"),
-        check("Exclamations quicker and higher", ss.tone !== false, (on) => set("tone", on)),
-        check("Sing mode", ss.sing, (on) => set("sing", on), "SAM's sing mode: the pitch follows the phonemes"),
         effectsEditor(name)));
-      rows.push(el("div", { class: "spk sam" + (ss.live ? " cast" : "") },
+      rows.push(el("div", { class: "spk voiced" + (ss.live ? " cast" : "") },
         el("div", { class: "spk-name" }, el("b", {}, name), el("div", { class: "muted" }, `${lines.length} line(s)`)),
         live, el("div", { class: "spk-voice" }, voiceSel, hearBtn, varietyBtn, femaleBtn), settings));
     }
     return el("section", { class: "cast-sec" }, el("h2", {}, "Speakers"),
-      el("p", { class: "hint" }, "Tick the speakers SAM should voice in the game and pick each one's SAM voice, or shape your own in SAM settings. ▶ plays a sample, ▶ ×3 three monsters of the kind (Variation), ▶ ♀ a female one."),
+      el("p", { class: "hint" }, "Tick the speakers to be voiced in the game and pick each one's voice, or shape your own in Voice settings. ▶ plays a sample, ▶ ×3 three monsters of the kind (Variation), ▶ ♀ a female one."),
       el("div", { class: "spk-list" }, ...rows));
   }
 
   // ------------------------------------------- effects
-  // a speaker's effects, applied in order after SAM speaks (in the game too)
+  // a speaker's effects, applied in order to the voice (in the game too)
   function newEffect(type) {
     const fx = { type };
-    for (const p of sam.effects[type].params) fx[p.key] = p.default;
+    for (const p of voice.effects[type].params) fx[p.key] = p.default;
     return fx;
   }
 
   function effectsEditor(name) {
-    const ss = samOf(name);
+    const ss = tinOf(name);
     const list = ss.effects || [];
     const change = () => { touch(); render(); };
-    const mine = () => samCfg(name).effects || (samCfg(name).effects = []);
-    const types = Object.entries(sam.effects);
+    const mine = () => tinCfg(name).effects || (tinCfg(name).effects = []);
+    const types = Object.entries(voice.effects);
     const rows = list.map((fx, i) => {
-      const def = sam.effects[fx.type];
+      const def = voice.effects[fx.type];
       if (!def) return null;
       return el("div", { class: "fx" + (fx.off ? " off" : "") },
         el("div", { class: "fx-head" },
@@ -295,25 +281,25 @@ const Voices = (() => {
           slider(p.label, fx[p.key] ?? p.default, p.min, p.max, p.step, p.unit, (v) => { mine()[i][p.key] = v; touch(); }))));
     });
     const add = el("select", { "aria-label": "Add an effect", onchange: (e) => {
-      if (sam.effects[e.target.value]) { mine().push(newEffect(e.target.value)); change(); }
+      if (voice.effects[e.target.value]) { mine().push(newEffect(e.target.value)); change(); }
     } }, el("option", { value: "" }, "+ Add an effect…"), ...types.map(([id, d]) => el("option", { value: id, title: d.tip }, d.name)));
     const preset = el("select", { "aria-label": "Start from a preset", onchange: (e) => {
-      const p = sam.presets[e.target.value];
+      const p = voice.presets[e.target.value];
       if (!p) return;
-      samCfg(name).effects = JSON.parse(JSON.stringify(p));
+      tinCfg(name).effects = JSON.parse(JSON.stringify(p));
       change();
-    } }, el("option", { value: "" }, "Start from…"), ...Object.keys(sam.presets).map((n) => el("option", { value: n }, n)));
-    const hearBtn = el("button", { class: "small", disabled: !sam.installed || null,
-      onclick: () => hear(hearBtn, samCfg(name)) }, "▶ Hear with effects");
+    } }, el("option", { value: "" }, "Start from…"), ...Object.keys(voice.presets).map((n) => el("option", { value: n }, n)));
+    const hearBtn = el("button", { class: "small", disabled: !voice.installed || null,
+      onclick: () => hear(hearBtn, tinCfg(name)) }, "▶ Hear with effects");
     return el("div", { class: "fx-list" },
       el("div", { class: "fx-title" }, el("b", {}, "Effects"), el("span", { class: "muted" }, "applied in order, live in the game")),
-      ...(rows.filter(Boolean).length ? rows.filter(Boolean) : [el("p", { class: "muted" }, "None: SAM as it is.")]),
+      ...(rows.filter(Boolean).length ? rows.filter(Boolean) : [el("p", { class: "muted" }, "None: the voice as it is.")]),
       el("div", { class: "inline" }, add, preset, hearBtn,
-        list.length ? el("button", { class: "small", onclick: () => { samCfg(name).effects = []; change(); } }, "Clear") : null));
+        list.length ? el("button", { class: "small", onclick: () => { tinCfg(name).effects = []; change(); } }, "Clear") : null));
   }
 
   // ------------------------------------------- pronunciation dictionary
-  // sam_dictionary.txt: "word = replacement" lines; comments are kept as they are
+  // pronunciation.txt: "word = replacement" lines; comments are kept as they are
   function parseDict(text) {
     const entries = [];
     text.split("\n").forEach((line, i) => {
@@ -323,7 +309,7 @@ const Voices = (() => {
     return entries;
   }
   function setEntry(lineNo, word, say) {
-    const lines = sam.dictionary.split("\n");
+    const lines = voice.dictionary.split("\n");
     const text = word ? `${word} = ${say}` : null;
     if (lineNo === null) {
       if (lines.length && lines[lines.length - 1] === "") lines.pop();
@@ -333,37 +319,37 @@ const Voices = (() => {
     } else {
       lines[lineNo] = text;
     }
-    sam.dictionary = lines.join("\n");
+    voice.dictionary = lines.join("\n");
     touchDict();
   }
 
   function dictionarySection() {
-    const entries = parseDict(sam.dictionary);
-    const ss = sam.voices.SAM || {};
+    const entries = parseDict(voice.dictionary);
+    const ss = voice.voices.Tinmouth || {};
     const rows = entries.map((e) => {
       const word = el("input", { type: "text", value: e.word, "aria-label": "Word", onchange: (ev) => { setEntry(e.line, ev.target.value.trim(), say.value.trim()); render(); } });
-      const say = el("input", { type: "text", value: e.say, class: "mono", "aria-label": "SAM says", onchange: (ev) => { setEntry(e.line, word.value.trim(), ev.target.value.trim()); } });
-      const b = el("button", { class: "icon", "aria-label": "Hear " + e.word, disabled: !sam.installed || null, onclick: () => hear(b, ss, word.value) }, "▶");
+      const say = el("input", { type: "text", value: e.say, class: "mono", "aria-label": "What is said", onchange: (ev) => { setEntry(e.line, word.value.trim(), ev.target.value.trim()); } });
+      const b = el("button", { class: "icon", "aria-label": "Hear " + e.word, disabled: !voice.installed || null, onclick: () => hear(b, ss, word.value) }, "▶");
       return el("div", { class: "dict-row" }, word, el("span", { class: "muted" }, "→"), say, b,
         el("button", { class: "icon", "aria-label": "Remove " + e.word, onclick: () => { setEntry(e.line, "", ""); render(); } }, "✕"));
     });
     const newWord = el("input", { type: "text", placeholder: "Word (e.g. Asidonhopo)", "aria-label": "New word" });
-    const newSay = el("input", { type: "text", class: "mono", placeholder: "ah see don hoe poe   or   {AESIY4DAHN/HOWPOW}", "aria-label": "SAM says" });
-    const before = el("button", { class: "small", disabled: !sam.installed || null, title: "How SAM says the word now",
+    const newSay = el("input", { type: "text", class: "mono", placeholder: "ah see don hoe poe   or   {AA0 S IY1 D AA0 N HH OW2 P OW2}", "aria-label": "What is said" });
+    const before = el("button", { class: "small", disabled: !voice.installed || null, title: "How the word is said now",
       onclick: () => newWord.value && hear(before, ss, newWord.value) }, "▶ As is");
-    const tryIt = el("button", { class: "small", disabled: !sam.installed || null, title: "How SAM says the replacement",
+    const tryIt = el("button", { class: "small", disabled: !voice.installed || null, title: "How the replacement is said",
       onclick: () => newSay.value && hear(tryIt, ss, newSay.value) }, "▶ Replacement");
     const phon = el("div", { class: "phonemes", hidden: true });
     const add = el("button", { class: "primary small", onclick: () => {
       const w = newWord.value.trim(), s = newSay.value.trim();
-      if (!w || !s) return toast("Fill in the word and what SAM should say");
+      if (!w || !s) return toast("Fill in the word and what to say instead");
       setEntry(null, w, s); render();
     } }, "Add");
     return el("section", { class: "cast-sec" }, el("h2", {}, "Pronunciation"),
-      el("p", { class: "hint" }, "Words SAM gets wrong, and what it says instead, everywhere: a respelling (ah see don hoe poe) or SAM phonemes in braces ({KRIY4SAHS}; stress digits 1-8 set the emphasis). Whole words, any case; “Croesus's” uses “Croesus”."),
+      el("p", { class: "hint" }, "Words the voice gets wrong, and what it says instead, everywhere: a respelling (ah see don hoe poe) or ARPAbet phonemes in braces ({K R IY1 S AX0 S}; a vowel's 1 is the stress). Whole words, any case; plurals and other endings follow."),
       el("div", { class: "dict" }, ...(rows.length ? rows : [el("p", { class: "muted" }, "No words yet.")])),
       el("div", { class: "dict-row new" }, newWord, el("span", { class: "muted" }, "→"), newSay, before, tryIt,
-        el("button", { class: "small", disabled: !sam.installed || null, onclick: () => newWord.value && showPhonemes(phon, ss, newWord.value) }, "Phonemes"), add),
+        el("button", { class: "small", disabled: !voice.installed || null, onclick: () => newWord.value && showPhonemes(phon, newWord.value) }, "Phonemes"), add),
       phon);
   }
 

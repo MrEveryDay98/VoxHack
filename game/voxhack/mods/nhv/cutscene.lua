@@ -263,7 +263,7 @@ end)
 --   1. "You offer the Amulet of Yendor to <god>..." and "An invisible
 --      choir sings, and you are bathed in radiance..." (hook
 --      "ascension_offered")
---   2. the voice of your god, read by SAM in God's voice (the voice
+--   2. the voice of your god, read in God's voice (the voice
 --      casting): "Mortal, thou hast done well!" and "In return for thy
 --      service, I grant thee the gift of Immortality!"
 --   3. "You ascend to the status of Demigod..." large in the middle, as you
@@ -320,7 +320,7 @@ function cutscene.beam_kept(obj)
 end
 cutscene.ascended = false -- (the game was won: ui.show_death's music)
 
--- how long SAM takes over a line (seconds; roughly)
+-- how long the voice takes over a line (seconds; roughly)
 local function speech_s(text)
 	return 1.2 + #text * 0.075
 end

@@ -3,14 +3,14 @@
 Serves the editor page and reads/writes the game's sound data in
 game/voxhack/mods/nhv_sounds:
   config.json        hook -> sounds, music, voices, master volumes
-  voice_cast.json    voice casting: each speaker's SAM voice, and per-line
-                     SAM voices and texts
-  sam_dictionary.txt how SAM pronounces words it gets wrong
+  voice_cast.json    voice casting: each speaker's voice, and per-line
+                     voices, moods and texts
+  pronunciation.txt  how the live voice says words it gets wrong
   sounds/**.ogg      sound effects, music and voice lines (folders allowed;
                      names must be unique across folders, as in Luanti)
   catalog/*.json     hooks.json (every hook) and dialogue.json (every line)
 
-Voices are SAM's, spoken live by the game; samvoice.py holds the casting,
+Voices are Tinmouth's, spoken live by the game; voicecast.py holds the casting,
 the pronunciation dictionary and the previews.
 
 Shuts itself down when the editor page is closed. Only listens on 127.0.0.1, and only answers API calls made by its own page
@@ -41,7 +41,7 @@ import extract_api  # noqa: E402
 import sky_api  # noqa: E402
 import splev_api  # noqa: E402
 import speakable  # noqa: E402
-import samvoice  # noqa: E402
+import voicecast  # noqa: E402
 
 
 _blocks_mtime = os.path.getmtime(blocks_api.__file__)
@@ -210,7 +210,7 @@ def convert(src, dst):
 
 
 # ---------------------------------------------------------------- voices
-VOICES = samvoice.Voices(ROOT, MOD)
+VOICES = voicecast.Voices(ROOT, MOD)
 
 
 class Server(ThreadingHTTPServer):
@@ -281,7 +281,7 @@ class Handler(BaseHTTPRequestHandler):
         m = re.match(r"^/sounds/([a-z0-9_]+)\.ogg$", url.path)
         if m:
             return self.send_file(sound_path(m.group(1)), "audio/ogg")
-        if url.path == "/sam_sample.wav":
+        if url.path == "/voice_sample.wav":
             return self.send_file(VOICES.sample_path, "audio/wav")
         if url.path == "/sheet.png":
             return self.send_file(blocks_api.SHEET, "image/png")
@@ -344,9 +344,9 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, load_config())
         if path == "/api/cast":
             return self.send(200, VOICES.load_cast())
-        if path == "/api/sam":
-            return self.send(200, {"installed": VOICES.installed(), "voices": samvoice.SAM_VOICES,
-                                   "effects": samvoice.EFFECTS, "presets": samvoice.EFFECT_PRESETS,
+        if path == "/api/voice":
+            return self.send(200, {"installed": VOICES.installed(), "voices": voicecast.PRESETS,
+                                   "effects": voicecast.EFFECTS, "presets": voicecast.EFFECT_PRESETS,
                                    "dictionary": VOICES.load_dict(),
                                    "moods": {k: v.get("label", k) for k, v in VOICES.moods().items()}})
         return self.send(404, {"error": "not found"})
@@ -395,7 +395,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/cast":
             write_json(VOICES.cast_path, data, backup=True)
             return self.send(200, {"ok": True})
-        if path == "/api/sam/dictionary":
+        if path == "/api/voice/dictionary":
             VOICES.save_dict(str(data.get("text", "")))
             return self.send(200, {"ok": True})
         return self.send(404, {"error": "not found"})
@@ -536,13 +536,13 @@ class Handler(BaseHTTPRequestHandler):
                     shutil.move(src, os.path.join(dst_dir, name + os.path.splitext(src)[1]))
                     moved.append(name)
             return self.send(200, {"moved": moved})
-        if path == "/api/sam/sample":
-            # {sam: speaker settings, text, variety, female}: hear SAM as the game will
-            VOICES.sample(data.get("sam") or {}, str(data.get("text") or "")[:2000],
+        if path == "/api/voice/sample":
+            # {tin: speaker settings, text, variety, female}: hear it as the game will
+            VOICES.sample(data.get("tin") or {}, str(data.get("text") or "")[:2000],
                           bool(data.get("variety")), bool(data.get("female")))
-            return self.send(200, {"url": "/sam_sample.wav?v=%d" % int(time.time() * 1000)})
-        if path == "/api/sam/phonemes":
-            return self.send(200, {"pieces": VOICES.phonemes(data.get("sam") or {}, str(data.get("text") or "")[:2000])})
+            return self.send(200, {"url": "/voice_sample.wav?v=%d" % int(time.time() * 1000)})
+        if path == "/api/voice/phonemes":
+            return self.send(200, {"pieces": VOICES.phonemes(str(data.get("text") or "")[:2000])})
         return self.send(404, {"error": "not found"})
 
 

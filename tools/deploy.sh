@@ -19,15 +19,13 @@ $ICON_PY -I "$ROOT/tools/make_icon.py" || echo "(icon not remade: no Python with
 [ -f "$LUANTI/build/build.ninja" ] || cmake -S "$LUANTI" -B "$LUANTI/build" -G Ninja -DCMAKE_BUILD_TYPE=Release -DRUN_IN_PLACE=TRUE -DBUILD_UNITTESTS=FALSE
 ninja -C "$LUANTI/build"
 
-# 2b. samtool.exe for the VoxHack Editor's SAM previews: the engine's own SAM
-# code (lib/sam through sam_unity.c, and sam_speech.cpp), so they match
+# 2b. voicetool.exe for the VoxHack Editor's voice previews: the engine's own
+# voice_speech.cpp (with Tinmouth, lib/tinmouth), so they match
 SND="$LUANTI/src/client/sound"
-TOOL="$ROOT/build/sam/samtool.exe"
-if [ ! -f "$TOOL" ] || [ -n "$(find "$LUANTI/lib/sam" "$SND"/sam_* "$ROOT/tools/samtool.cpp" -newer "$TOOL" -name '*.[ch]*')" ]; then
-	mkdir -p "$ROOT/build/sam"
-	clang -Os -w -I"$LUANTI/lib/sam" -c -o "$ROOT/build/sam/sam_unity.o" "$SND/sam_unity.c"
-	clang++ -O2 -std=c++17 -static -I"$SND" -o "$TOOL" "$ROOT/tools/samtool.cpp" "$SND/sam_speech.cpp" \
-		"$SND/sam_hifi.cpp" "$ROOT/build/sam/sam_unity.o"
+TOOL="$ROOT/build/voice/voicetool.exe"
+if [ ! -f "$TOOL" ] || [ -n "$(find "$LUANTI/lib/tinmouth" "$SND"/voice_speech.* "$ROOT/tools/voicetool.cpp" -newer "$TOOL" -name '*.[ch]*')" ]; then
+	mkdir -p "$ROOT/build/voice"
+	clang++ -O2 -std=c++17 -static -I"$SND" -o "$TOOL" "$ROOT/tools/voicetool.cpp" "$SND/voice_speech.cpp"
 fi
 
 # 2c. the Steam build's helper (steam/helper: a program of its own), which

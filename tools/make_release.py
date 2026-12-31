@@ -30,7 +30,7 @@ TOP = "VoxHack"
 # from the engine folder (external/luanti)
 ENGINE_DIRS = ["builtin", "client", "fonts", "textures"]
 # left out of the game: backups and the editors' own files
-# (voice_cast.json ships: the game reads which speakers SAM voices from it)
+# (voice_cast.json ships: the game reads which speakers are voiced live from it)
 GAME_SKIP = ["*.bak", "*.before-*", "*.tmp", "__pycache__",
 	"voices"]  # (recordings made in the editor: not in public releases)
 # the prefabs and sizes made in the editor (the game reads them from mod_data)
@@ -275,7 +275,7 @@ def libraries(engine, lic):
 				sys.exit("no licence text found for " + pkg)
 	lines += ["", "Built into luanti.exe: Luanti (LGPL-2.1-or-later) with IrrlichtMt and the",
 		"libraries listed in Luanti-LICENSE.txt; TinySoundFont (MIT, TinySoundFont-LICENSE.txt);",
-		"RmlUi (MIT, RmlUi-LICENSE.txt).",
+		"RmlUi (MIT, RmlUi-LICENSE.txt); Tinmouth (CC0, github.com/MrEveryDay98/tinmouth).",
 		"nethack.dll: NetHack 3.7 (NetHack General Public License, NetHack-license.txt).",
 		"Fonts in engine\\fonts: Arimo, Cousine (Apache-2.0), Droid Sans Fallback",
 		"(Apache-2.0); their licence files are next to them."]

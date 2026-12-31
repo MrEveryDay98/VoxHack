@@ -1,0 +1,83 @@
+# The pronunciation dictionary: how the live voice (Tinmouth) says words it
+# gets wrong. Edited in the VoxHack Editor (Voice casting > Pronunciation);
+# the game reads it again whenever it changes.
+#
+#   word = what's said instead
+#
+# The replacement is either a respelling (Asidonhopo = ah see don hoe poe)
+# or phonemes in braces (Croesus = {K R IY1 S AX0 S}; ARPAbet, a vowel's 1
+# its stress). Words are matched whole and ignoring case; their plurals and
+# other endings follow.
+Delphi = {D EH1 L F AY2}
+lava = {L AA1 V AX0}
+Archeologist = {AA2 R K IY0 AA1 L AX0 JH IH0 S T}
+Asidonhopo = ah see don hoe poe
+
+# NetHack's gods and places
+Aerdrie = {EH1 R D R IY0}
+Anhur = {AA1 N HH UH0 R}
+Anu = {AA1 N UW0}
+Athena = {AX0 TH IY1 N AX0}
+Camaxtli = {K AA0 M AA1 SH T L IY0}
+Faenya = {F EY0 EH1 N Y AX0}
+Gehennom = {G IH0 HH EH1 N AX0 M}
+Hermes = {HH ER1 M IY0 Z}
+Huan = {HH W AA1 N}
+Huhetotl = {W EY0 HH EY0 T OW1 T AX0 L}
+Io = {AY1 OW0}
+Ishtar = {IH1 SH T AA2 R}
+Lir = {L IH1 R}
+Loki = {L OW1 K IY0}
+Lolth = {L OW1 L TH}
+Lugh = {L UW1}
+Manannan = {M AE1 N AX0 N AX0 N}
+Marduk = {M AA1 R D UH0 K}
+Mitra = {M IY1 T R AX0}
+Moloch = {M OW1 L AA0 K}
+Odin = {OW1 D IH0 N}
+Poseidon = {P AX0 S AY1 D AX0 N}
+Ptah = {T AA1}
+Quetzalcoatl = {K EH2 T S AA0 L K OW0 AA1 T AX0 L}
+Solonor = {S AA1 L AX0 N AO2 R}
+Thelandira = {TH EH2 L AE0 N D IH1 R AX0}
+Thoth = {TH OW1 TH}
+Yendor = {Y EH1 N D AO0 R}
+
+# Japanese (the Samurai: gods, titles, items, quest), made by rule from the
+# romaji. "sake" is left out: it's an English word too ("for the sake of").
+Amaterasu = {AA1 M AA0 T EH0 R AA0 S UW0}
+Omikami = {OW1 M IY0 K AA0 M IY0}
+Raijin = {R AY1 JH IY0 N}
+Susanowo = {S UW1 S AA0 N OW0 W OW0}
+Hatamoto = {HH AA1 T AA0 M OW0 T OW0}
+Ronin = {R OW1 N IY0 N}
+Ninja = {N IY1 N JH AA0}
+Kunoichi = {K UW1 N OY0 CH IY0}
+Joshu = {JH OW1 SH UW0}
+Ryoshu = {R Y OW1 SH UW0}
+Kokushu = {K OW1 K UW0 SH UW0}
+Daimyo = {D AY1 M Y OW0}
+Kuge = {K UW1 G EH0}
+Shogun = {SH OW1 G UW0 N}
+Samurai = {S AA1 M UW0 R AY0}
+Sato = {S AA1 T OW0}
+Ashikaga = {AA1 SH IY0 K AA0 G AA0}
+Takauji = {T AA1 K AA0 UW0 JH IY0}
+Taro = {T AA1 R OW0}
+kyokaku = {K Y OW1 K AA0 K UW0}
+Muramasa = {M UW1 R AA0 M AA0 S AA0}
+tsurugi = {T S UW1 R UW0 G IY0}
+katana = {K AA1 T AA0 N AA0}
+wakizashi = {W AA1 K IY0 Z AA0 SH IY0}
+naginata = {N AA1 G IY0 N AA0 T AA0}
+nunchaku = {N UW1 N CH AA0 K UW0}
+shuriken = {SH UW1 R IY0 K EH0 N}
+yumi = {Y UW1 M IY0}
+osaku = {OW1 S AA0 K UW0}
+koto = {K OW1 T OW0}
+shito = {SH IY1 T OW0}
+tanko = {T AA1 N K OW0}
+kabuto = {K AA1 B UW0 T OW0}
+yugake = {Y UW1 G AA0 K EH0}
+gunyoki = {G UW1 N Y OW0 K IY0}
+roshi = {R OW1 SH IY0}

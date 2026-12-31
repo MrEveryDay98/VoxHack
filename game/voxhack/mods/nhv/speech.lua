@@ -27,7 +27,7 @@ local BOX_WRAP = 36      -- characters a line in the box
 local HEAD_WRAP = 28     -- characters a line over a head
 local HEAD_SEEN = 24     -- nodes: farther, it's said into the box
 local HEAD_LOST = 1.5    -- seconds out of view before a line over a head goes into the box
-local LETTER_S = 0.075   -- a letter of Animalese at its own pace (sam_voice.h)
+local LETTER_S = 0.075   -- a letter of Animalese at its own pace (voice_synth.h)
 
 -- Options (graphics.lua)
 function speech.box_on()
@@ -75,7 +75,7 @@ local function wrap(text, width)
 end
 
 -- When each character of a line is said, in seconds from its start, the
--- way the engine says it (sam_voice.cpp's script): a letter one letter's
+-- way the engine says it (voice_synth.cpp's script): a letter one letter's
 -- time, a number its word's letters in Animalese (one beep a digit), a
 -- full stop a pause of seven, a comma four, a space one - the gaps never piling up.
 local DIGIT_LEN = {[0] = 4, 3, 3, 5, 4, 4, 3, 5, 5, 4}

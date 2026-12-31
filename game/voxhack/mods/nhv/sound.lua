@@ -97,7 +97,7 @@ end
 load_config()
 
 -- the voice casting (voice_cast.json, from the editor's Voice casting tab):
--- which speakers SAM voices live, and how
+-- which speakers are voiced live, and how
 local CAST_PATH = MODPATH .. DIR_DELIM .. "voice_cast.json"
 local cast_text = nil
 sound.cast = {speakers = {}, lines = {}}
@@ -518,36 +518,33 @@ do
 	end
 end
 
--- ---------------------------------------------------------------- SAM
--- Speakers cast to SAM in the editor ("Speak live with SAM") are voiced by
--- SAM, the 1982 speech synth built into the VoxHack engine: it reads the
--- line's real text as it happens (your name, your god...), nothing is
--- recorded. The engine speaks a sound named
--- "nhv_sam:<speed>,<pitch>,<throat>,<mouth>,<sing>,<phonetic>,<smooth>,<tone>,<effects>,<hifi>,
--- <brightness>,<breath>,<pitch movement>,<hiss>,<whisper>|<text>" (hi-fi's tuning in percent)
--- and reads its words through the pronunciation dictionary
--- (mods/nhv_sounds/sam_dictionary.txt, edited in the editor).
-core.settings:set("nhv_sam_dict", MODPATH .. DIR_DELIM .. "sam_dictionary.txt")
+-- ---------------------------------------------------------------- live voices
+-- Speakers cast in the editor ("Speak live") are voiced by Tinmouth, the
+-- speech synthesizer built into the VoxHack engine: it reads the line's own
+-- text as it happens, so nothing is recorded. The line is played as a sound
+-- named
+-- "nhv_tin:<pitch>,<speed>,<mouth>,<throat>,<intonation>,<breath>,<wobble>,<crush>,
+--          <bright>,<hiss>,<emotion>,<amount>,<effects>|<text>"
+-- (the engine's voice_synth.h), with the pronunciation dictionary the
+-- setting nhv_voice_dict names (mods/nhv_sounds/pronunciation.txt, edited
+-- in the editor).
+core.settings:set("nhv_voice_dict", MODPATH .. DIR_DELIM .. "pronunciation.txt")
 
--- (the classic voices from SAM's manual; the same list as the editor's)
-local SAM_VOICES = {
-	["SAM"] = {speed = 72, pitch = 64, throat = 128, mouth = 128},
-	["Elf"] = {speed = 72, pitch = 64, throat = 110, mouth = 160},
-	["Little Robot"] = {speed = 92, pitch = 60, throat = 190, mouth = 190},
-	["Stuffy Guy"] = {speed = 82, pitch = 72, throat = 110, mouth = 105},
-	["Little Old Lady"] = {speed = 82, pitch = 32, throat = 145, mouth = 145},
-	["Extra-Terrestrial"] = {speed = 100, pitch = 64, throat = 150, mouth = 200},
+-- (the voices a speaker starts from, and a line can take; the same list as
+-- the editor's voicecast.py: pitch in Hz, the rest in percent)
+local PRESETS = {
+	["Tinmouth"] = {pitch = 110, speed = 100, mouth = 100, throat = 100, intonation = 100, breath = 30, wobble = 100},
+	["Robot"] = {pitch = 100, speed = 100, mouth = 100, throat = 100, intonation = 0, breath = 0, wobble = 0},
+	["Tiny"] = {pitch = 230, speed = 115, mouth = 125, throat = 120, intonation = 140, breath = 40, wobble = 120},
+	["Giant"] = {pitch = 62, speed = 80, mouth = 80, throat = 85, intonation = 70, breath = 50, wobble = 80},
+	["Alien"] = {pitch = 170, speed = 130, mouth = 140, throat = 72, intonation = 200, breath = 10, wobble = 200},
 }
--- the highest SAM says cleanly (a lower number is a higher voice; its own
--- highest, the Little Old Lady, is 32): a female's or a mood's raise goes
--- no higher - beyond it SAM's voice breaks up. A speaker tuned higher than
--- that keeps its own. (The VoxHack Editor's samvoice.py has the same.)
-local SAM_HIGHEST = 30
+local VOICE_KEYS = {"pitch", "speed", "mouth", "throat", "intonation", "breath", "wobble"}
 -- playback pitch by NetHack size class (tiny .. gigantic): big ones deeper
 local SIZE_PITCH = {[0] = 1.2, 1.1, 1.0, 0.93, 0.86, 0.8}
 
 -- a speaker's effects as the engine's chain:
--- {{type="echo", delay=250}, ...} -> "echo:delay=250/..." (sam_speech.cpp;
+-- {{type="echo", delay=250}, ...} -> "echo:delay=250/..." (voice_speech.cpp;
 -- what a parameter leaves out, the engine fills in)
 local function effect_chain(list)
 	local out = {}
@@ -571,8 +568,8 @@ local function effect_chain(list)
 	return table.concat(out, "/")
 end
 
-local function clamp255(v)
-	return math.max(1, math.min(255, math.floor(v + 0.5)))
+local function clamp(v, lo, hi)
+	return math.max(lo, math.min(hi, math.floor(v + 0.5)))
 end
 
 -- three steady numbers in [-1, 1] for a monster, so each sounds a little
@@ -587,32 +584,35 @@ local function monster_dice(m_id)
 	return die(), die(), die(), die()
 end
 
--- The SAM settings for a line, or nil if its speaker isn't voiced by SAM.
+-- The voice for a line, or nil if its speaker isn't voiced live.
 -- who (optional): {m_id=, female=} of the monster saying it
-local sam_settings
-local function sam_for(id, who)
+local voice_settings
+local function voice_for(id, who)
 	local e = dialogue[id]
 	if not e then
 		return nil
 	end
 	local ln = sound.cast.lines[id] or {}
-	return sam_settings(ln.cast or e.speaker, who, ln)
+	return voice_settings(ln.cast or e.speaker, who, ln)
 end
 
--- Options > Voices (graphics.lua): the speakers SAM voices are spoken by
--- SAM, or in Animalese (sam_voice.h: every letter a little sound of its
--- own, the same speaker's pitch and pace), or Beeps and boops (a beep a
+-- Options > Voices (graphics.lua): the speakers voiced live are spoken by
+-- Tinmouth, or in Animalese (voice_synth.h: every letter a little sound of
+-- its own, the same speaker's pitch and pace), or Beeps and boops (a beep a
 -- character, each a little higher or lower), or not at all ("off").
 -- story: for the prologue's and the intro's lines, which have their own
--- switch (sound.story_voices) - in-game voices off, they're still SAM's
+-- switch (sound.story_voices) - in-game voices off, they're still spoken
 function sound.voice_mode(story)
 	local v = core.settings:get("nhv_voice")
-	if not (v == "sam" or v == "animalese" or v == "beeps" or v == "off") then
+	if v == "sam" then
+		v = "tinmouth" -- (what the option was before Tinmouth)
+	end
+	if not (v == "tinmouth" or v == "animalese" or v == "beeps" or v == "off") then
 		-- (before there was a choice: NetHack options' Spoken lines)
-		v = core.settings:get_bool("nhv_nh_sam_voices", true) and "sam" or "off"
+		v = core.settings:get_bool("nhv_nh_sam_voices", true) and "tinmouth" or "off"
 	end
 	if story and v == "off" then
-		return "sam"
+		return "tinmouth"
 	end
 	return v
 end
@@ -624,71 +624,61 @@ function sound.story_voices()
 	return nhv.INTRO_EDITOR or core.settings:get_bool("nhv_story_voices", true)
 end
 
--- the SAM settings for a speaker of the voice casting (ln: a line's own
--- settings, if any), or nil if it isn't voiced live by SAM
-function sam_settings(speaker, who, ln)
+-- the voice of a speaker of the voice casting (ln: a line's own settings,
+-- if any), or nil if it isn't voiced live
+function voice_settings(speaker, who, ln)
 	ln = ln or {}
 	-- (Options > Voices off: nothing's said in the game)
 	if sound.voice_mode(ln.story) == "off" then
 		return nil
 	end
 	local sc = sound.cast.speakers[speaker]
-	local ss = type(sc) == "table" and sc.sam
+	local ss = type(sc) == "table" and sc.tin
 	if type(ss) ~= "table" or not ss.live then
 		return nil
 	end
-	local st = {sing = ss.sing and 1 or 0, volume = tonumber(ss.volume) or 100,
-		smooth = ss.smooth and 1 or 0, tone = ss.tone == false and 0 or 1, pitch_mul = 1,
-		hifi = ss.hifi and 1 or 0, -- (SAM in hi-fi: sam_hifi.h; tuned in percent)
-		bright = tonumber(ss.bright) or 100, breath = tonumber(ss.breath) or 100,
-		movement = tonumber(ss.movement) or 100, hiss = tonumber(ss.hiss) or 100, whisper = 0,
-		effects = effect_chain(ss.effects),
-		text = type(ln.sam_text) == "string" and ln.sam_text ~= "" and ln.sam_text or nil,
+	-- (crush: one for every voice, the casting's own)
+	local st = {volume = tonumber(ss.volume) or 100, pitch_mul = 1,
+		crush = clamp(tonumber(sound.cast.crush) or 0, 0, 10),
+		bright = clamp(tonumber(ss.bright) or 0, -100, 100), hiss = clamp(tonumber(ss.hiss) or 0, -100, 100),
+		emotion = "", amount = 100, effects = effect_chain(ss.effects),
+		text = type(ln.say) == "string" and ln.say ~= "" and ln.say or nil,
 		story = ln.story}
-	-- a line can take another of SAM's named voices
-	local named = SAM_VOICES[ln.sam_voice or ""]
-	local base = named or SAM_VOICES[ss.voice or ""] or SAM_VOICES.SAM
-	for _, k in ipairs({"speed", "pitch", "throat", "mouth"}) do
+	-- a line can take another of the named voices
+	local named = PRESETS[ln.voice or ""]
+	local base = named or PRESETS[ss.voice or ""] or PRESETS.Tinmouth
+	for _, k in ipairs(VOICE_KEYS) do
 		st[k] = named and base[k] or tonumber(ss[k]) or base[k]
 	end
-	local own_pitch = st.pitch
 	local mon = who and who.m_id and who.m_id > 0
 		and nhv.mobs and nhv.mobs.mons["id" .. who.m_id]
 	if who and who.m_id and who.m_id > 0 then
 		-- every monster its own voice (Variation, 0-100)
 		local var = (tonumber(ss.variation) or 25) / 100
 		local d1, d2, d3, d4 = monster_dice(who.m_id)
-		st.pitch = st.pitch + d1 * var * 14
-		st.speed = st.speed + d2 * var * 10
-		st.throat = st.throat + d3 * var * 24
-		st.mouth = st.mouth + d4 * var * 24
+		st.pitch = st.pitch * (1 - d1 * var * 0.2)
+		st.speed = st.speed * (1 - d2 * var * 0.14)
+		st.throat = st.throat * (1 + d3 * var * 0.12)
+		st.mouth = st.mouth * (1 + d4 * var * 0.12)
 	end
 	if who and who.female then
-		-- females higher (SAM: a lower pitch number is a higher voice)
-		st.pitch = st.pitch - (tonumber(ss.female) or 12)
+		-- females higher, by so many percent
+		st.pitch = st.pitch * (1 + (tonumber(ss.female) or 25) / 100)
 	end
 	if mon and mon.mon and ss.size ~= false then
 		st.pitch_mul = SIZE_PITCH[mon.mon.size or 2] or 1
 	end
-	-- the line's mood: said quicker or slower, higher or lower, its hi-fi
-	-- tuning changed (and in hi-fi, whatever the speaker's sound)
+	-- the line's mood: one of Tinmouth's emotions, so much of it
 	local mood = sound.moods[ln.mood or ""]
-	if mood then
-		st.speed = st.speed * (tonumber(mood.speed) or 1)
-		st.pitch = st.pitch + (tonumber(mood.pitch) or 0)
-		-- (more: from at least as made - a speaker with no breath still
-		-- breathes when sad; less: the speaker's own, less)
-		for _, k in ipairs({"bright", "breath", "movement", "hiss"}) do
-			local pct = tonumber(mood[k]) or 100
-			st[k] = math.floor((pct > 100 and math.max(st[k], 100) or st[k]) * pct / 100 + 0.5)
-		end
-		st.hifi, st.smooth = 1, 0
-		st.whisper = mood.whisper and 1 or 0
+	if mood and type(mood.emotion) == "string" and mood.emotion:match("^%a+$") then
+		st.emotion, st.amount = mood.emotion, clamp(tonumber(mood.amount) or 100, 0, 200)
 	end
-	st.pitch = math.max(st.pitch, math.min(SAM_HIGHEST, own_pitch))
-	for _, k in ipairs({"speed", "pitch", "throat", "mouth"}) do
-		st[k] = clamp255(st[k])
+	st.pitch, st.speed = clamp(st.pitch, 40, 400), clamp(st.speed, 40, 250)
+	for _, k in ipairs({"mouth", "throat"}) do
+		st[k] = clamp(st[k], 60, 150)
 	end
+	st.intonation, st.wobble = clamp(st.intonation, 0, 200), clamp(st.wobble, 0, 200)
+	st.breath = clamp(st.breath, 0, 100)
 	return st
 end
 
@@ -697,27 +687,27 @@ sound.spoken = {} -- text -> {t, unit}: a line being said a letter at a time (sp
 -- Voices play over each other; a speaker's new line cuts off their last
 -- (key: who's speaking - a monster, or a speaker of the catalog)
 local voices = {} -- key -> sound handle
-local by_sam = {} -- key -> true: that voice is SAM's
+local by_synth = {} -- key -> true: that voice is spoken live
 local function start_voice(key, name, params)
 	key = key or "?"
 	if voices[key] then
 		core.sound_stop(voices[key])
 	end
 	voices[key] = core.sound_play(name, params)
-	by_sam[key] = (name:find("^nhv_sam:") or name:find("^nhv_animalese:") or name:find("^nhv_beeps:"))
+	by_synth[key] = (name:find("^nhv_tin:") or name:find("^nhv_animalese:") or name:find("^nhv_beeps:"))
 		and true or nil
 end
 
--- everything SAM (or Animalese) is saying cut off (Options > Voices
+-- everything being spoken live cut off (Options > Voices
 -- changed: graphics.lua)
-function sound.hush_sam()
-	for key in pairs(by_sam) do
+function sound.hush_live()
+	for key in pairs(by_synth) do
 		if voices[key] then
 			core.sound_stop(voices[key])
 			voices[key] = nil
 		end
 	end
-	by_sam = {}
+	by_synth = {}
 end
 
 -- a speaker's line cut off (the intro skipped: intro.lua)
@@ -726,44 +716,41 @@ function sound.hush(key)
 		core.sound_stop(voices[key])
 		voices[key] = nil
 	end
-	by_sam[key] = nil
+	by_synth[key] = nil
 end
 
--- the sound name SAM reads a line from (sam_voice.h), nil if nothing to say
--- - or Animalese, or Beeps and boops (Options > Voices), as near as they
--- can to SAM's pitch, pace and effects; then for those, a letter's length
+-- the sound name a line is spoken from (voice_synth.h), nil if nothing to
+-- say - or Animalese, or Beeps and boops (Options > Voices), as near as they
+-- can to the speaker's pitch, pace and effects; then for those, a letter's length
 -- in seconds (as played: speech.lua types it at that pace)
-local function sam_name(st, text)
+local function live_name(st, text)
 	local mode = sound.voice_mode(st.story)
 	local typed = mode == "animalese" or mode == "beeps"
-	-- (those say what's written, not how SAM's told to say it)
+	-- (those say what's written, not how it's told to be said)
 	text = ((typed and text or st.text) or text):gsub("%s+", " "):gsub('^%s*"', ""):gsub('"%s*$', "")
 	if not text:find("%w") then
 		return nil
 	end
 	if typed then
-		-- (SAM: a lower pitch number is a higher voice, 64 its own; a higher
-		-- speed number is slower, 72 its own; Options > Typing speed on top)
-		-- (no higher, as heard - a small speaker's played higher still:
-		-- the editor's highest pitch, config.json's master.typed_pitch_max)
+		-- (Tinmouth's own: 110 Hz, 100 percent; Options > Typing speed on top)
 		local top = tonumber(sound.cfg.master.typed_pitch_max) or 180
-		local pitch = math.min(math.max(60, (64 / st.pitch) ^ 0.6 * 100), top / (st.pitch_mul or 1))
-		local length = math.max(60, math.min(180, st.speed / 72 * 100))
+		local pitch = math.min(math.max(60, (st.pitch / 110) ^ 0.8 * 100), top / (st.pitch_mul or 1))
+		local length = math.max(60, math.min(180, 10000 / st.speed))
 		length = math.max(25, math.min(400, length * nhv.speech.letter_pct() / 100))
 		return ("nhv_%s:%d,%d,0,%s|%s"):format(mode, pitch, length, st.effects, text),
 			0.075 * math.floor(length) / 100
 	end
-	return ("nhv_sam:%d,%d,%d,%d,%d,0,%d,%d,%s,%d,%d,%d,%d,%d,%d|%s"):format(st.speed, st.pitch, st.throat,
-		st.mouth, st.sing, st.smooth, st.tone, st.effects, st.hifi, st.bright, st.breath, st.movement,
-		st.hiss, st.whisper or 0, text)
+	return ("nhv_tin:%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%s,%d,%s|%s"):format(st.pitch, st.speed, st.mouth,
+		st.throat, st.intonation, st.breath, st.wobble, st.crush, st.bright, st.hiss, st.emotion, st.amount,
+		st.effects, text)
 end
 
-local function speak_sam(st, text, pos, key)
+local function speak_live(st, text, pos, key)
 	local p = player()
 	if not p then
 		return false
 	end
-	local name, letter = sam_name(st, text)
+	local name, letter = live_name(st, text)
 	if not name then
 		return false
 	end
@@ -788,30 +775,30 @@ local function speak_sam(st, text, pos, key)
 	return true
 end
 
--- A line said by a speaker of the voice casting (SAM, live), now: the
--- ascension's god (cutscene.lua). False if that speaker isn't SAM's.
+-- A line said by a speaker of the voice casting, live, now: the
+-- ascension's god (cutscene.lua). False if that speaker isn't voiced.
 -- mood: how it's said (moods.json), if not as the speaker always does.
 -- story: one of the prologue's or the intro's (sound.voice_mode)
 function sound.say(speaker, text, key, mood, story)
-	local st = sam_settings(speaker, nil, {mood = mood, story = story})
-	return st and speak_sam(st, text, nil, key or speaker) or false
+	local st = voice_settings(speaker, nil, {mood = mood, story = story})
+	return st and speak_live(st, text, nil, key or speaker) or false
 end
 
--- how long that speaker takes to say it, in seconds (0: not SAM's, or
+-- how long that speaker takes to say it, in seconds (0: not voiced, or
 -- nothing to say - or the voices are off)
 function sound.say_seconds(speaker, text, mood, story)
-	local st = sam_settings(speaker, nil, {mood = mood, story = story})
-	local name = st and sam_name(st, text)
-	return name and core.nhv_sam_seconds and core.nhv_sam_seconds(name) or 0
+	local st = voice_settings(speaker, nil, {mood = mood, story = story})
+	local name = st and live_name(st, text)
+	return name and core.nhv_voice_seconds(name) or 0
 end
 
--- text: what the game actually said (SAM reads it; a recording ignores it)
+-- text: what the game actually said (read live; a recording ignores it)
 local function play_voice(id, pos, text, who)
 	local e = dialogue[id]
 	local key = who and who.m_id and who.m_id > 0 and ("mon" .. who.m_id) or (e and e.speaker) or id
-	local st = text and sam_for(id, who)
+	local st = text and voice_for(id, who)
 	if st then
-		return speak_sam(st, text, pos, key)
+		return speak_live(st, text, pos, key)
 	end
 	local v = sound.cfg.voices[id]
 	local name = v and v.sound
@@ -832,7 +819,7 @@ end
 
 -- Lines that aren't in the dialogue catalog (put together as the game
 -- goes - a priest's greeting, the Oracle's rumors...) are still read by
--- SAM, in the voice of whoever says them: the monster's name -> speaker
+-- the live voice, that of whoever says them: the monster's name -> speaker
 local SPEAKER_BY_MON = {
 	Oracle = "The Oracle", priest = "Priest", priestess = "Priest",
 	["high priest"] = "Priest", ["high priestess"] = "Priest",
@@ -876,15 +863,15 @@ local function voice_for_text(text)
 end
 
 local pending_quest = nil -- quest message whose text arrives next
--- a quest message SAM will read: its lines are collected as they arrive
+-- a quest message to read out: its lines are collected as they arrive
 -- (a text window, or messages in the same batch), then read as one
-local sam_quest = nil -- {st=, lines={}, window=bool}
+local quest = nil -- {st=, lines={}, window=bool}
 
-local function finish_sam_quest()
-	if sam_quest and #sam_quest.lines > 0 then
-		speak_sam(sam_quest.st, table.concat(sam_quest.lines, " "), sam_quest.pos, sam_quest.key)
+local function finish_quest()
+	if quest and #quest.lines > 0 then
+		speak_live(quest.st, table.concat(quest.lines, " "), quest.pos, quest.key)
 	end
-	sam_quest = nil
+	quest = nil
 end
 
 -- ---------------------------------------------------------------- heard
@@ -1039,28 +1026,28 @@ nh.on_event(function(evs)
 			window_first = true
 		elseif ev.kind == "text_line" and window_first then
 			window_first = false
-			if ORACLE_INTRO[ev.text] and not sam_quest then
+			if ORACLE_INTRO[ev.text] and not quest then
 				local pos, m_id = oracle_pos()
-				local st = sam_settings("The Oracle", {m_id = m_id or 0})
+				local st = voice_settings("The Oracle", {m_id = m_id or 0})
 				if st then
 					-- (the intro line itself isn't hers to read: begun next)
-					sam_quest = {st = st, lines = {}, window = true, pos = pos, skip = 1, key = "The Oracle"}
+					quest = {st = st, lines = {}, window = true, pos = pos, skip = 1, key = "The Oracle"}
 				end
 			end
 		end
-		if sam_quest then
+		if quest then
 			if ev.kind == "text_begin" then
-				sam_quest.window = true
-			elseif ev.kind == "text_line" and sam_quest.window then
-				if (sam_quest.skip or 0) > 0 then
-					sam_quest.skip = sam_quest.skip - 1
+				quest.window = true
+			elseif ev.kind == "text_line" and quest.window then
+				if (quest.skip or 0) > 0 then
+					quest.skip = quest.skip - 1
 				else
-					table.insert(sam_quest.lines, ev.text)
+					table.insert(quest.lines, ev.text)
 				end
-			elseif ev.kind == "text_end" and sam_quest.window then
-				finish_sam_quest()
-			elseif ev.kind == "message" and not sam_quest.window then
-				table.insert(sam_quest.lines, ev.text)
+			elseif ev.kind == "text_end" and quest.window then
+				finish_quest()
+			elseif ev.kind == "message" and not quest.window then
+				table.insert(quest.lines, ev.text)
 			end
 		end
 		-- (Snickersnee's free hit: the sounds after it, of the same action,
@@ -1112,18 +1099,18 @@ nh.on_event(function(evs)
 				if id then
 					play_voice(id, body, text, who)
 				elseif SPEAKER_BY_MON[parts[3] or ""] then
-					-- (not in the catalog: SAM reads it in its speaker's voice)
-					local st = sam_settings(SPEAKER_BY_MON[parts[3]], who)
+					-- (not in the catalog: read in its speaker's voice)
+					local st = voice_settings(SPEAKER_BY_MON[parts[3]], who)
 					if st then
-						speak_sam(st, text, body, who.m_id > 0 and ("mon" .. who.m_id) or parts[3])
+						speak_live(st, text, body, who.m_id > 0 and ("mon" .. who.m_id) or parts[3])
 					end
 				end
 			elseif kind == "quest" then
 				local ids = quest_ids[(parts[2] or "") .. "/" .. (parts[3] or "")]
-				local st = ids and sam_for(ids[1])
+				local st = ids and voice_for(ids[1])
 				if st then
-					finish_sam_quest()
-					sam_quest = {st = st, lines = {}, window = false, key = "quest"}
+					finish_quest()
+					quest = {st = st, lines = {}, window = false, key = "quest"}
 				elseif ids and #ids == 1 then
 					play_voice(ids[1])
 				elseif ids then
@@ -1141,21 +1128,21 @@ nh.on_event(function(evs)
 				end
 			end
 		elseif ev.kind == "message" then
-			-- arrival narration and ambient lines have no speaker hook (SAM
+			-- arrival narration and ambient lines have no speaker hook (the live voice
 			-- doesn't read the ambient ones - "You hear faint splashing.":
 			-- ordinary messages; a recording of one still plays)
 			local id = voice_for_text(ev.text)
 			local e = id and dialogue[id]
-			if e and e.category ~= "spoken" and not sam_quest
-					and not (e.category == "ambient" and sam_for(id)) then
+			if e and e.category ~= "spoken" and not quest
+					and not (e.category == "ambient" and voice_for(id)) then
 				play_voice(id, nil, ev.text)
 			end
 		end
 		::next_ev::
 	end
 	-- a quest message given as plain messages ends with its batch
-	if sam_quest and not sam_quest.window then
-		finish_sam_quest()
+	if quest and not quest.window then
+		finish_quest()
 	end
 end)
 

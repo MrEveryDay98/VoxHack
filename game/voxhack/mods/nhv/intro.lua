@@ -5,7 +5,7 @@
 -- the bottom of the screen - and once NetHack has made your character
 -- (Random picked: your god and your title are known), the story of the
 -- Amulet is told at the top of the screen, a paragraph at a time, read
--- by the Narrator (SAM: the voice casting), the title's music going on.
+-- by the Narrator (the voice casting), the title's music going on.
 -- Then the screen goes white, then black, and you're on the first level
 -- as it fades in. Enter skips it ("Press Enter to skip", bottom right).
 --
