@@ -74,8 +74,8 @@ The app gets an **App ID**; under App Admin > SteamPipe > Depots, add a
 | Field | Value |
 |---|---|
 | Executable | `engine\bin\luanti.exe` |
-| Arguments | `--go --world worlds\nethack --name player --password ""` |
-| Working directory | `engine` |
+| Arguments | `--go --world engine\worlds\nethack --name player --password ""` |
+| Working directory | (empty: with one, Steam may look for the executable from there) |
 | Operating system | Windows, 64-bit only |
 | Launch type | Launch (default) |
 
