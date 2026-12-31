@@ -201,15 +201,24 @@ resists_all(void)
             && Disint_resistance);
 }
 
+/* a characteristic raised to its race's most since the last check: not one
+   that started there (many characters roll one), nor one a ring or
+   gauntlets raise, nor one lost and got back (its AMAX stays) */
 static boolean
-max_stat(void)
+max_stat(boolean new_game)
 {
+    static schar was[A_MAX];
+    boolean raised = FALSE;
     int i;
 
-    for (i = 0; i < A_MAX; i++)
-        if (ACURR(i) >= ATTRMAX(i))
-            return TRUE;
-    return FALSE;
+    for (i = 0; i < A_MAX; i++) {
+        int most = gu.urace.attrmax[i];
+
+        if (!new_game && was[i] < most && AMAX(i) >= most)
+            raised = TRUE;
+        was[i] = AMAX(i);
+    }
+    return raised;
 }
 
 static boolean
@@ -234,7 +243,7 @@ nhv_achieve_check(void)
     static int depth_was, ac_was;
     static d_level at;
     static boolean once[4];
-    boolean now[4];
+    boolean now[4], new_game = FALSE;
     static const char *const once_names[4] = {
         "stat_max", "resist_all", "dragon_pet", "wizard_tower"
     };
@@ -244,6 +253,7 @@ nhv_achieve_check(void)
         return;
     if (game != (long) ubirthday) {
         game = (long) ubirthday;
+        new_game = TRUE;
         depth_was = 0;
         ac_was = 999;
         at.dnum = at.dlevel = -1;
@@ -271,7 +281,7 @@ nhv_achieve_check(void)
         ac_was = u.uac;
         nhv_achieve("ac %d", ac_was);
     }
-    now[0] = max_stat();
+    now[0] = max_stat(new_game);
     now[1] = resists_all();
     now[2] = dragon_pet();
     now[3] = In_W_tower(u.ux, u.uy, &u.uz);
