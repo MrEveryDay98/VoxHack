@@ -57,7 +57,8 @@ rem Upload dist\\steam to Steam (SteamPipe): made by tools/make_steam.py
 set /p LOGIN=Your Steam partner login:
 "{steamcmd}" +login %LOGIN% +run_app_build "{vdf}" +quit
 echo.
-echo Then in Steamworks: SteamPipe ^> Builds, set the new build live.
+echo If it says "Successfully finished": in Steamworks, SteamPipe ^> Builds, set the new build live.
+echo If it says ERROR, nothing was uploaded.
 pause
 """
 
@@ -109,13 +110,14 @@ CREDITS.txt lists what the game is made of and under which licence; the
 licenses folder has the licence texts.
 """
 
+# (steamcmd takes these files as they are: backslashes single, and no empty
+# InstallScript - it stops at one)
 APP_BUILD = '''"AppBuild"
 {{
 	"AppID" "{app}"
 	"Desc" "{desc}"
 	"ContentRoot" "{content}"
 	"BuildOutput" "{output}"
-	"SetLive" ""
 	"Depots"
 	{{
 		"{depot}" "depot_build.vdf"
@@ -133,15 +135,10 @@ DEPOT_BUILD = '''"DepotBuild"
 		"Recursive" "1"
 	}}
 	// (the player's own files: never shipped, never removed by an update)
-	"FileExclusion" "engine\\\\minetest.conf"
-	"FileExclusion" "engine\\\\debug.txt"
-	"InstallScript" ""
+	"FileExclusion" "engine\\minetest.conf"
+	"FileExclusion" "engine\\debug.txt"
 }}
 '''
-
-
-def vdf_path(p):
-	return p.replace("\\", "\\\\")
 
 
 def check_engine():
@@ -198,7 +195,7 @@ def main():
 	os.makedirs(SCRIPTS)
 	rel.write(os.path.join(SCRIPTS, "app_build.vdf"), APP_BUILD.format(
 		app=ids["app_id"], depot=ids["depot_id"], desc=desc.replace('"', "'"),
-		content=vdf_path(CONTENT), output=vdf_path(os.path.join(OUT, "output"))))
+		content=CONTENT, output=os.path.join(OUT, "output")))
 	rel.write(os.path.join(SCRIPTS, "depot_build.vdf"), DEPOT_BUILD.format(depot=ids["depot_id"]))
 	steamcmd = os.path.join(sdk, "tools", "ContentBuilder", "builder", "steamcmd.exe")
 	rel.write(os.path.join(OUT, "upload.bat"), UPLOAD.format(
