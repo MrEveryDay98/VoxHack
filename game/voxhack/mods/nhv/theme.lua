@@ -315,6 +315,15 @@ local function widen_element(name, args, k)
 	return table.concat(p, ";")
 end
 
+-- "Press Enter to skip" (the intro's and the prologue's screen): at the right
+-- of a wide see-through box in the bottom right corner, so it ends at the
+-- window's edge whatever the text and the window size
+function theme.skip_prompt()
+	return "formspec_version[9]size[16,1]position[1,1]anchor[1,1]padding[0.02,0.02]no_prepend[]"
+		.. "bgcolor[#00000000;false]allow_close[false]style_type[label;halign=right;valign=center]"
+		.. "label[0,0;15.8,1;" .. core.colorize("#AAAAAA", "Press Enter to skip") .. "]"
+end
+
 function theme.widen(fs, k)
 	k = k or (nhv.EDITOR and 1 or theme.text_scale())
 	-- (screens with their own fixed layout, like the title, are left alone)

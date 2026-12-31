@@ -363,9 +363,7 @@ end
 local FORM = "nhv:opening"
 
 local function skip_formspec()
-	return "formspec_version[6]size[5,1]position[1,1]anchor[1,1]padding[0.02,0.02]no_prepend[]"
-		.. "bgcolor[#00000000;false]allow_close[false]"
-		.. "label[0.4,0.5;" .. core.colorize("#AAAAAA", "Press Enter to skip") .. "]"
+	return nhv.theme.skip_prompt()
 end
 
 -- nothing of the HUD showing (but the fade, and the words): every element

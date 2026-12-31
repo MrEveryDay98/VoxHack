@@ -61,9 +61,7 @@ local FORM = "nhv:intro"
 
 -- "Press Enter to skip": a see-through screen over it all (it hears Enter)
 local function skip_formspec()
-	return "formspec_version[6]size[5,1]position[1,1]anchor[1,1]padding[0.02,0.02]no_prepend[]"
-		.. "bgcolor[#00000000;false]allow_close[false]"
-		.. "label[0.4,0.5;" .. core.colorize("#AAAAAA", "Press Enter to skip") .. "]"
+	return nhv.theme.skip_prompt()
 end
 
 -- the paragraphs told so far, the last as much as it's been said (typed
