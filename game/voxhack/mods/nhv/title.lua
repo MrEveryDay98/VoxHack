@@ -226,13 +226,22 @@ end
 function title.prologue(player)
 	title.open, title.fade_t0, title.on_screen = false, nil, false
 	nhv.screens.close(player:get_player_name(), FORM)
-	nhv.showroom.hide(player)
-	player:hud_set_flags({wielditem = false, crosshair = false, nhv_camera_lock = true})
+	nhv.intro_play.pending = true -- (no music of the game's meanwhile)
 	nhv.hud.fade(1, 0.6)
 	if nhv.sound then
 		nhv.sound.stop_music()
 	end
-	nhv.intro_play.start_game(player, title.enter)
+	-- (the backdrop goes once it's black: the HUD comes back with it, and
+	-- would show over the fade)
+	core.after(0.7, function()
+		if not player:is_player() then
+			nhv.intro_play.pending = nil
+			return
+		end
+		nhv.showroom.hide(player)
+		player:hud_set_flags({wielditem = false, crosshair = false, nhv_camera_lock = true})
+		nhv.intro_play.start_game(player, title.enter)
+	end)
 end
 
 -- Options or Achievements closed: back to the title screen if that's where

@@ -645,6 +645,7 @@ end)
 function intro_play.start_game(player, done)
 	local data = read_json()
 	if not data then
+		intro_play.pending = nil
 		done(player)
 		return
 	end
